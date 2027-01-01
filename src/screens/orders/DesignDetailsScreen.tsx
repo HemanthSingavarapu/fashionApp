@@ -472,6 +472,27 @@ export const DesignDetailsScreen: React.FC<{ route: any; navigation: any }> = ({
               <Ionicons name="chevron-forward" size={16} color={COLORS.textLight} />
             </TouchableOpacity>
 
+            {similarDesigns.length > 0 ? (
+              <TouchableOpacity
+                activeOpacity={0.8}
+                onPress={() =>
+                  navigation.navigate('CompareDesigns', {
+                    designIds: [design.id, similarDesigns[0].id],
+                  })
+                }
+                style={styles.waRow}
+              >
+                <Ionicons name="git-compare-outline" size={18} color={COLORS.primary} />
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.waTitle}>Compare with similar design</Text>
+                  <Text style={styles.waSub}>
+                    View side-by-side against {similarDesigns[0].name}
+                  </Text>
+                </View>
+                <Ionicons name="chevron-forward" size={16} color={COLORS.textLight} />
+              </TouchableOpacity>
+            ) : null}
+
             {/* Similar Designs Rail */}
             {similarDesigns.length > 0 ? (
               <View style={styles.similarSection}>

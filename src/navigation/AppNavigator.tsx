@@ -41,6 +41,7 @@ import { OrderSuccessScreen } from '../screens/orders/OrderSuccessScreen';
 import { TrackOrderScreen } from '../screens/orders/TrackOrderScreen';
 import { MyOrdersScreen } from '../screens/orders/MyOrdersScreen';
 import { MeasurementGuideScreen } from '../screens/orders/MeasurementGuideScreen';
+import { CompareDesignsScreen } from '../screens/orders/CompareDesignsScreen';
 
 // Admin screen
 import { AdminPortalScreen } from '../screens/admin/AdminPortalScreen';
@@ -164,6 +165,7 @@ export const AppNavigator: React.FC = () => {
             <Stack.Screen name="TrackOrder" component={TrackOrderScreen} />
             <Stack.Screen name="MyOrders" component={MyOrdersScreen} />
             <Stack.Screen name="MeasurementGuide" component={MeasurementGuideScreen} />
+            <Stack.Screen name="CompareDesigns" component={CompareDesignsScreen} />
             <Stack.Screen name="AdminPortal" component={AdminPortalScreen} />
           </>
         )}

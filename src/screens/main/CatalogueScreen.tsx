@@ -42,6 +42,16 @@ export const CatalogueScreen: React.FC<{ navigation: any }> = ({ navigation }) =
   const [featuredOnly, setFeaturedOnly] = useState(false);
   const [sortBy, setSortBy] = useState<'FEATURED' | 'LOW_HIGH' | 'HIGH_LOW'>('FEATURED');
   const [showFilters, setShowFilters] = useState(false);
+  const [compareMode, setCompareMode] = useState(false);
+  const [compareIds, setCompareIds] = useState<number[]>([]);
+
+  const toggleCompareId = (id: number) => {
+    setCompareIds((prev) => {
+      if (prev.includes(id)) return prev.filter((x) => x !== id);
+      if (prev.length >= 2) return [prev[1], id];
+      return [...prev, id];
+    });
+  };
 
   const sheetY = useRef(new Animated.Value(0)).current;
   useEffect(() => {
@@ -210,11 +220,37 @@ export const CatalogueScreen: React.FC<{ navigation: any }> = ({ navigation }) =
         <Text style={styles.resultText}>
           Showing {filtered.length} {filtered.length === 1 ? 'design' : 'designs'}
         </Text>
-        {activeFilterCount > 0 || selectedCat !== 'ALL' || query ? (
-          <TouchableOpacity onPress={resetFilters} hitSlop={8}>
-            <Text style={styles.clearLink}>Reset</Text>
-          </TouchableOpacity>
-        ) : null}
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          {filtered.length >= 2 ? (
+            <TouchableOpacity
+              onPress={() => {
+                setCompareMode((v) => !v);
+                setCompareIds([]);
+              }}
+              hitSlop={8}
+              style={[styles.compareToggle, compareMode && styles.compareToggleActive]}
+            >
+              <Ionicons
+                name="git-compare-outline"
+                size={13}
+                color={compareMode ? '#FFFFFF' : COLORS.primary}
+              />
+              <Text
+                style={[
+                  styles.compareToggleText,
+                  compareMode && { color: '#FFFFFF' },
+                ]}
+              >
+                {compareMode ? 'Done' : 'Compare'}
+              </Text>
+            </TouchableOpacity>
+          ) : null}
+          {activeFilterCount > 0 || selectedCat !== 'ALL' || query ? (
+            <TouchableOpacity onPress={resetFilters} hitSlop={8}>
+              <Text style={styles.clearLink}>Reset</Text>
+            </TouchableOpacity>
+          ) : null}
+        </View>
       </View>
 
       {priceKey !== 'ALL' || featuredOnly ? (
@@ -262,25 +298,52 @@ export const CatalogueScreen: React.FC<{ navigation: any }> = ({ navigation }) =
             colors={[COLORS.primary]}
           />
         }
-        renderItem={({ item }) => (
-          <DesignCard
-            design={item}
-            isWishlisted={wishlistIds.includes(item.id)}
-            onPress={() => navigation.navigate('DesignDetails', { design: item })}
-            onToggleWishlist={() => {
-              if (
-                !requireAuth(
-                  'Sign in to save favorites',
-                  'Save your favorite designs to your wishlist and access them across devices.'
-                )
-              ) {
-                return;
-              }
-              toggleWishlist(item);
-            }}
-            style={{ width: (SCREEN_WIDTH - 52) / 2, marginBottom: 18 }}
-          />
-        )}
+        renderItem={({ item }) => {
+          const pickedIdx = compareIds.indexOf(item.id);
+          const isPicked = pickedIdx >= 0;
+          return (
+            <View style={{ width: (SCREEN_WIDTH - 52) / 2, marginBottom: 18, position: 'relative' }}>
+              <DesignCard
+                design={item}
+                isWishlisted={wishlistIds.includes(item.id)}
+                onPress={() => {
+                  if (compareMode) {
+                    toggleCompareId(item.id);
+                    return;
+                  }
+                  navigation.navigate('DesignDetails', { design: item });
+                }}
+                onToggleWishlist={() => {
+                  if (
+                    !requireAuth(
+                      'Sign in to save favorites',
+                      'Save your favorite designs to your wishlist and access them across devices.'
+                    )
+                  ) {
+                    return;
+                  }
+                  toggleWishlist(item);
+                }}
+                style={
+                  isPicked
+                    ? { borderWidth: 2, borderColor: COLORS.primary, borderRadius: RADIUS.md, padding: 2 }
+                    : undefined
+                }
+              />
+              {compareMode ? (
+                <View
+                  pointerEvents="none"
+                  style={[
+                    styles.comparePickBadge,
+                    isPicked && { backgroundColor: COLORS.primaryFill, borderColor: COLORS.primaryFill },
+                  ]}
+                >
+                  <Text style={styles.comparePickText}>{isPicked ? pickedIdx + 1 : '+'}</Text>
+                </View>
+              ) : null}
+            </View>
+          );
+        }}
         ListEmptyComponent={
           syncing ? (
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
@@ -301,6 +364,30 @@ export const CatalogueScreen: React.FC<{ navigation: any }> = ({ navigation }) =
         }
       />
       </Animated.View>
+
+      {/* Floating Compare Bar */}
+      {compareMode ? (
+        <View style={styles.compareBar}>
+          <Text style={styles.compareBarText}>
+            {compareIds.length === 0
+              ? 'Tap 2 designs to compare'
+              : compareIds.length === 1
+              ? 'Pick 1 more design'
+              : '2 designs selected'}
+          </Text>
+          <PrimaryButton
+            title="Compare Now"
+            size="sm"
+            disabled={compareIds.length < 2}
+            onPress={() => {
+              const ids = [...compareIds];
+              setCompareMode(false);
+              setCompareIds([]);
+              navigation.navigate('CompareDesigns', { designIds: ids });
+            }}
+          />
+        </View>
+      ) : null}
 
       {/* Price & Featured Filter Bottom Sheet */}
       <Modal
@@ -490,6 +577,68 @@ const makeStyles = (COLORS: ThemeColors) => StyleSheet.create({
     fontSize: 12,
     color: COLORS.primary,
     textDecorationLine: 'underline',
+  },
+  compareToggle: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.primarySoft,
+  },
+  compareToggleActive: {
+    backgroundColor: COLORS.primaryFill,
+  },
+  compareToggleText: {
+    fontFamily: FONTS.sansSemiBold,
+    fontSize: 11.5,
+    color: COLORS.primary,
+  },
+  comparePickBadge: {
+    position: 'absolute',
+    top: 8,
+    left: 8,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: 'rgba(20, 12, 14, 0.72)',
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  comparePickText: {
+    fontFamily: FONTS.sansBold,
+    fontSize: 12,
+    color: '#FFFFFF',
+  },
+  compareBar: {
+    position: 'absolute',
+    left: 16,
+    right: 16,
+    bottom: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+    backgroundColor: COLORS.surface,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: RADIUS.pill,
+    paddingLeft: 18,
+    paddingRight: 8,
+    paddingVertical: 8,
+    elevation: 5,
+    shadowColor: '#1F1918',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.12,
+    shadowRadius: 10,
+  },
+  compareBarText: {
+    fontFamily: FONTS.sansSemiBold,
+    fontSize: 13,
+    color: COLORS.text,
   },
   activePillsRow: {
     paddingHorizontal: SPACING.xl,

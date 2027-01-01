@@ -103,14 +103,30 @@ export const WishlistScreen: React.FC<{ navigation: any }> = ({ navigation }) =>
               <Text style={styles.summaryCount}>• {saved.length} items</Text>
             </Text>
           </View>
-          <TouchableOpacity
-            activeOpacity={0.85}
-            onPress={handleShareShortlist}
-            style={styles.shareBtn}
-          >
-            <Ionicons name="share-social-outline" size={15} color={COLORS.primary} />
-            <Text style={styles.shareBtnText}>Share</Text>
-          </TouchableOpacity>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            {saved.length >= 2 ? (
+              <TouchableOpacity
+                activeOpacity={0.85}
+                onPress={() =>
+                  navigation.navigate('CompareDesigns', {
+                    designIds: [saved[0].id, saved[1].id],
+                  })
+                }
+                style={styles.shareBtn}
+              >
+                <Ionicons name="git-compare-outline" size={14} color={COLORS.primary} />
+                <Text style={styles.shareBtnText}>Compare</Text>
+              </TouchableOpacity>
+            ) : null}
+            <TouchableOpacity
+              activeOpacity={0.85}
+              onPress={handleShareShortlist}
+              style={styles.shareBtn}
+            >
+              <Ionicons name="share-social-outline" size={14} color={COLORS.primary} />
+              <Text style={styles.shareBtnText}>Share</Text>
+            </TouchableOpacity>
+          </View>
         </View>
       ) : null}
 
