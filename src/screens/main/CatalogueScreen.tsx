@@ -72,6 +72,18 @@ export const CatalogueScreen: React.FC<{ navigation: any }> = ({ navigation }) =
     })
   ).current;
 
+  const gridFade = useRef(new Animated.Value(1)).current;
+  const gridRise = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    gridFade.setValue(0.35);
+    gridRise.setValue(8);
+    Animated.parallel([
+      Animated.timing(gridFade, { toValue: 1, duration: 240, useNativeDriver: true }),
+      Animated.timing(gridRise, { toValue: 0, duration: 240, useNativeDriver: true }),
+    ]).start();
+  }, [selectedCat, priceKey, featuredOnly, sortBy, gridFade, gridRise]);
+
   const activeFilterCount = (priceKey !== 'ALL' ? 1 : 0) + (featuredOnly ? 1 : 0);
 
   const filtered = useMemo(() => {
@@ -205,6 +217,37 @@ export const CatalogueScreen: React.FC<{ navigation: any }> = ({ navigation }) =
         ) : null}
       </View>
 
+      {priceKey !== 'ALL' || featuredOnly ? (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={{ maxHeight: 34, marginBottom: 4 }}
+          contentContainerStyle={styles.activePillsRow}
+        >
+          {priceKey !== 'ALL' ? (
+            <TouchableOpacity
+              onPress={() => setPriceKey('ALL')}
+              style={styles.activeFilterPill}
+            >
+              <Text style={styles.activeFilterPillText}>
+                {(PRICE_FILTERS.find((p) => p.key === priceKey) || PRICE_FILTERS[0]).label}
+              </Text>
+              <Ionicons name="close" size={13} color={COLORS.primary} />
+            </TouchableOpacity>
+          ) : null}
+          {featuredOnly ? (
+            <TouchableOpacity
+              onPress={() => setFeaturedOnly(false)}
+              style={styles.activeFilterPill}
+            >
+              <Text style={styles.activeFilterPillText}>Featured only</Text>
+              <Ionicons name="close" size={13} color={COLORS.primary} />
+            </TouchableOpacity>
+          ) : null}
+        </ScrollView>
+      ) : null}
+
+      <Animated.View style={{ flex: 1, opacity: gridFade, transform: [{ translateY: gridRise }] }}>
       <FlatList
         data={filtered}
         keyExtractor={(item) => String(item.id)}
@@ -257,6 +300,7 @@ export const CatalogueScreen: React.FC<{ navigation: any }> = ({ navigation }) =
           )
         }
       />
+      </Animated.View>
 
       {/* Price & Featured Filter Bottom Sheet */}
       <Modal
@@ -446,6 +490,25 @@ const makeStyles = (COLORS: ThemeColors) => StyleSheet.create({
     fontSize: 12,
     color: COLORS.primary,
     textDecorationLine: 'underline',
+  },
+  activePillsRow: {
+    paddingHorizontal: SPACING.xl,
+    gap: 8,
+    alignItems: 'center',
+  },
+  activeFilterPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: COLORS.primarySoft,
+    paddingHorizontal: 11,
+    paddingVertical: 5,
+    borderRadius: RADIUS.pill,
+  },
+  activeFilterPillText: {
+    fontFamily: FONTS.sansSemiBold,
+    fontSize: 11.5,
+    color: COLORS.primary,
   },
   list: { paddingHorizontal: SPACING.xl, paddingTop: 10, paddingBottom: 30 },
   empty: { alignItems: 'center', paddingVertical: 80 },

@@ -15,6 +15,7 @@ import {
 } from 'react-native';
 import { Image } from 'expo-image';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useFocusEffect } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Path, Polygon } from 'react-native-svg';
 import { Ionicons } from '@expo/vector-icons';
@@ -25,6 +26,7 @@ import {COLORS, FONTS, RADIUS, SHADOWS, SPACING, ThemeColors} from '../../consta
 import { DesignCard } from '../../components/DesignCard';
 import { SkeletonCard } from '../../components/SkeletonCard';
 import { openWhatsApp } from '../../services/whatsapp';
+import { clearRecentlyViewed, getRecentlyViewedIds } from '../../services/recentlyViewed';
 import { BannerSlide } from '../../types';
 import { sanitizeOrderId } from '../../utils/validators';
 
@@ -94,31 +96,85 @@ export const HomeScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
 
   const [activeSlide, setActiveSlide] = useState(0);
   const carouselRef = useRef<any>(null);
+  const mainScrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const scrollX = useRef(new Animated.Value(0)).current;
   const autoTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const greetFade = useRef(new Animated.Value(0)).current;
+  const greetRise = useRef(new Animated.Value(10)).current;
   const lookbookFade = useRef(new Animated.Value(0)).current;
   const lookbookRise = useRef(new Animated.Value(12)).current;
+  const pulseAnim = useRef(new Animated.Value(1)).current;
+  const backTopOpacity = useRef(new Animated.Value(0)).current;
+  const backTopVisibleRef = useRef(false);
   const fabScale = useRef(new Animated.Value(1)).current;
 
   const [trackInput, setTrackInput] = useState('');
   const [selectedCatId, setSelectedCatId] = useState<number | 'ALL'>('ALL');
+  const [recentIds, setRecentIds] = useState<number[]>([]);
+  const [showBackTop, setShowBackTop] = useState(false);
   const [hour, setHour] = useState(() => new Date().getHours());
   const [refreshing, setRefreshing] = useState(false);
 
+  useFocusEffect(
+    useCallback(() => {
+      getRecentlyViewedIds().then(setRecentIds).catch(() => {});
+    }, [])
+  );
+
+  // Subtle entrance animation for greeting banner
   useEffect(() => {
+    Animated.parallel([
+      Animated.timing(greetFade, {
+        toValue: 1,
+        duration: 380,
+        useNativeDriver: true,
+      }),
+      Animated.timing(greetRise, {
+        toValue: 0,
+        duration: 380,
+        useNativeDriver: true,
+      }),
+    ]).start();
+  }, [greetFade, greetRise]);
+
+  // Smooth cross-fade when switching lookbook categories
+  useEffect(() => {
+    lookbookFade.setValue(0.35);
+    lookbookRise.setValue(10);
     Animated.parallel([
       Animated.timing(lookbookFade, {
         toValue: 1,
-        duration: 420,
+        duration: 280,
         useNativeDriver: true,
       }),
       Animated.timing(lookbookRise, {
         toValue: 0,
-        duration: 420,
+        duration: 280,
         useNativeDriver: true,
       }),
     ]).start();
-  }, [lookbookFade, lookbookRise]);
+  }, [selectedCatId, lookbookFade, lookbookRise]);
+
+  // Gentle breathing pulse for active order status dot
+  useEffect(() => {
+    if (!showActivePill) return;
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulseAnim, {
+          toValue: 0.3,
+          duration: 800,
+          useNativeDriver: true,
+        }),
+        Animated.timing(pulseAnim, {
+          toValue: 1,
+          duration: 800,
+          useNativeDriver: true,
+        }),
+      ])
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [showActivePill, pulseAnim]);
 
   useEffect(() => {
     const tick = setInterval(() => setHour(new Date().getHours()), 60000);
@@ -276,6 +332,32 @@ export const HomeScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
     [designs, selectedCatId]
   );
 
+  const recentlyViewed = useMemo(() => {
+    if (recentIds.length === 0 || designs.length === 0) return [];
+    const byId = new Map(designs.map((d) => [d.id, d]));
+    return recentIds.map((id) => byId.get(id)).filter((d): d is typeof designs[number] => Boolean(d));
+  }, [recentIds, designs]);
+
+  const estReadyLabel = useMemo(() => {
+    const d = new Date();
+    d.setDate(d.getDate() + 5);
+    return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+  }, []);
+
+  const handleMainScroll = (e: any) => {
+    const y = e?.nativeEvent?.contentOffset?.y ?? 0;
+    const shouldShow = y > 460;
+    if (shouldShow !== backTopVisibleRef.current) {
+      backTopVisibleRef.current = shouldShow;
+      setShowBackTop(shouldShow);
+      Animated.timing(backTopOpacity, {
+        toValue: shouldShow ? 1 : 0,
+        duration: 200,
+        useNativeDriver: true,
+      }).start();
+    }
+  };
+
   const handleRefresh = useCallback(async () => {
     setRefreshing(true);
     await Promise.all([refreshCatalogue(true), user ? refreshOrders(false) : Promise.resolve()]);
@@ -339,7 +421,10 @@ export const HomeScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
 
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
       <ScrollView
+        ref={mainScrollRef}
         showsVerticalScrollIndicator={false}
+        onScroll={handleMainScroll}
+        scrollEventThrottle={32}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
@@ -352,6 +437,7 @@ export const HomeScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
         contentContainerStyle={styles.scroll}
       >
         {/* Editorial Time-of-Day Greeting Card */}
+        <Animated.View style={{ opacity: greetFade, transform: [{ translateY: greetRise }] }}>
         <LinearGradient
           colors={[...greetingMeta.colors]}
           start={{ x: 0, y: 0 }}
@@ -388,6 +474,7 @@ export const HomeScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
             <Ionicons name={greetingMeta.icon} size={20} color={greetingMeta.iconColor} />
           </View>
         </LinearGradient>
+        </Animated.View>
 
         {/* Full-Bleed Editorial Hero Carousel with Parallax */}
         <View style={styles.carouselWrap}>
@@ -632,9 +719,62 @@ export const HomeScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
           <Ionicons name="arrow-forward" size={15} color={COLORS.text} />
         </TouchableOpacity>
 
+        {/* Recently Viewed Rail */}
+        {recentlyViewed.length > 0 ? (
+          <View style={styles.recentSection}>
+            <View style={styles.recentHead}>
+              <View>
+                <Text style={styles.sectionEyebrow}>CONTINUE BROWSING</Text>
+                <Text style={styles.recentTitle}>Recently Viewed</Text>
+              </View>
+              <TouchableOpacity
+                hitSlop={8}
+                onPress={async () => {
+                  await clearRecentlyViewed();
+                  setRecentIds([]);
+                }}
+              >
+                <Text style={styles.recentClear}>Clear</Text>
+              </TouchableOpacity>
+            </View>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.recentRow}
+            >
+              {recentlyViewed.map((design) => (
+                <DesignCard
+                  key={`recent-${design.id}`}
+                  design={design}
+                  isWishlisted={wishlistIds.includes(design.id)}
+                  onPress={() => navigation.navigate('DesignDetails', { design })}
+                  onToggleWishlist={() => {
+                    if (
+                      !requireAuth(
+                        'Sign in to save favorites',
+                        'Save your favorite designs to your wishlist and revisit them anytime.'
+                      )
+                    ) {
+                      return;
+                    }
+                    toggleWishlist(design);
+                  }}
+                  style={{ width: 138 }}
+                />
+              ))}
+            </ScrollView>
+          </View>
+        ) : null}
+
         {/* Editorial 3-Step Process Grid with Arrows */}
         <View style={styles.processSection}>
-          <Text style={styles.sectionEyebrow}>THE PROCESS</Text>
+          <View style={styles.processHead}>
+            <Text style={styles.sectionEyebrow}>THE PROCESS</Text>
+            <View style={styles.estPill}>
+              <Ionicons name="calendar-outline" size={11} color={COLORS.primary} />
+              <Text style={styles.estPillText}>Est. ready {estReadyLabel}</Text>
+            </View>
+          </View>
           <View style={styles.processGrid}>
             {[
               {
@@ -743,7 +883,7 @@ export const HomeScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
             }
             style={styles.activePillBody}
           >
-            <View style={styles.pulseDot} />
+            <Animated.View style={[styles.pulseDot, { opacity: pulseAnim }]} />
             <View style={{ flex: 1 }}>
               <Text style={styles.activePillTitle} numberOfLines={1}>
                 Order #{activeOrder.orderNumber}
@@ -764,6 +904,29 @@ export const HomeScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
             <Ionicons name="close" size={15} color={COLORS.textMuted} />
           </TouchableOpacity>
         </View>
+      ) : null}
+
+      {/* Smooth Back-to-Top Floating Pill */}
+      {showBackTop ? (
+        <Animated.View
+          style={[
+            styles.backTopWrap,
+            {
+              bottom: showActivePill ? 78 : 16,
+              opacity: backTopOpacity,
+            },
+          ]}
+        >
+          <TouchableOpacity
+            activeOpacity={0.85}
+            onPress={() => mainScrollRef.current?.scrollTo({ y: 0, animated: true })}
+            style={[styles.backTopBtn, SHADOWS.md]}
+            accessibilityLabel="Scroll back to top"
+          >
+            <Ionicons name="arrow-up" size={15} color={COLORS.text} />
+            <Text style={styles.backTopText}>Top</Text>
+          </TouchableOpacity>
+        </Animated.View>
       ) : null}
 
       {/* Floating WhatsApp Atelier Button */}
@@ -1165,9 +1328,54 @@ const makeStyles = (COLORS: ThemeColors, isDark: boolean) => StyleSheet.create({
     color: COLORS.secondaryLight,
     letterSpacing: 0.3,
   },
+  recentSection: {
+    marginTop: 28,
+  },
+  recentHead: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    justifyContent: 'space-between',
+    paddingHorizontal: SPACING.xl,
+    marginBottom: 12,
+  },
+  recentTitle: {
+    fontFamily: FONTS.serifMedium,
+    fontSize: 19,
+    color: COLORS.text,
+  },
+  recentClear: {
+    fontFamily: FONTS.sansMedium,
+    fontSize: 12.5,
+    color: COLORS.textLight,
+    textDecorationLine: 'underline',
+    marginBottom: 2,
+  },
+  recentRow: {
+    paddingHorizontal: SPACING.xl,
+    gap: 12,
+  },
   processSection: {
     marginHorizontal: SPACING.xl,
     marginTop: 30,
+  },
+  processHead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  estPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: COLORS.primarySoft,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: RADIUS.pill,
+  },
+  estPillText: {
+    fontFamily: FONTS.sansSemiBold,
+    fontSize: 10.5,
+    color: COLORS.primary,
   },
   processGrid: {
     flexDirection: 'row',
@@ -1329,6 +1537,27 @@ const makeStyles = (COLORS: ThemeColors, isDark: boolean) => StyleSheet.create({
     fontFamily: FONTS.sans,
     fontSize: 11.5,
     color: COLORS.primary,
+  },
+  backTopWrap: {
+    position: 'absolute',
+    left: 18,
+    zIndex: 18,
+  },
+  backTopBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: COLORS.surface,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: RADIUS.pill,
+    paddingHorizontal: 13,
+    paddingVertical: 9,
+  },
+  backTopText: {
+    fontFamily: FONTS.sansSemiBold,
+    fontSize: 12,
+    color: COLORS.text,
   },
   activePillClose: {
     width: 26,

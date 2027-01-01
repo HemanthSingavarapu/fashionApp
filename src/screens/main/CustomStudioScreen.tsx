@@ -11,10 +11,12 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../../context/AuthContext';
+import { Ionicons } from '@expo/vector-icons';
 import { BlousePreviewSVG } from '../../components/BlousePreviewSVG';
 import { PrimaryButton } from '../../components/PrimaryButton';
 import {
   BACK_DESIGN_OPTIONS,
+  COLOR_SWATCHES,
   FABRIC_SWATCHES,
   FRONT_NECK_OPTIONS,
   GOLD_PIPING_PRICE,
@@ -95,6 +97,28 @@ export const CustomStudioScreen: React.FC<{ navigation: any }> = ({ navigation }
     sleeveStyle.split(' ')[0]
   }${piping === 'Gold Zari Contrast Piping' ? ' • Gold Zari' : ''}`;
 
+  const handleInspireMe = () => {
+    const pick = <T,>(arr: readonly T[]) => arr[Math.floor(Math.random() * arr.length)];
+    setFrontNeck(pick(FRONT_NECK_OPTIONS).name);
+    setBackDesign(pick(BACK_DESIGN_OPTIONS).name);
+    setSleeveStyle(pick(SLEEVE_OPTIONS).name);
+    setFabricType(pick(FABRIC_SWATCHES).id);
+    setPiping(pick(PIPING_OPTIONS));
+    setPreviewColor(pick(COLOR_SWATCHES).name);
+    setPadding(Math.random() > 0.3);
+  };
+
+  const handleResetStudio = () => {
+    setFrontNeck(FRONT_NECK_OPTIONS[0].name);
+    setBackDesign(BACK_DESIGN_OPTIONS[0].name);
+    setSleeveStyle(SLEEVE_OPTIONS[0].name);
+    setFabricType(FABRIC_SWATCHES[0].id);
+    setPadding(true);
+    setLining(LINING_OPTIONS[0]);
+    setPiping(PIPING_OPTIONS[0]);
+    setPreviewColor('Bridal Crimson');
+  };
+
   const handleCheckout = () => {
     if (
       !requireAuth(
@@ -166,7 +190,26 @@ export const CustomStudioScreen: React.FC<{ navigation: any }> = ({ navigation }
           <Text style={styles.eyebrow}>MADE TO MEASURE</Text>
           <Text style={styles.title}>Custom Studio</Text>
         </View>
-        <Text style={styles.baseText}>Base {formatINR(STUDIO_BASE_PRICE)}</Text>
+        <View style={styles.studioActions}>
+          <TouchableOpacity
+            activeOpacity={0.8}
+            onPress={handleInspireMe}
+            style={styles.inspirePill}
+            accessibilityLabel="Inspire me with a random blouse combination"
+          >
+            <Ionicons name="sparkles-outline" size={14} color={COLORS.primary} />
+            <Text style={styles.inspireText}>Inspire me</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            activeOpacity={0.8}
+            onPress={handleResetStudio}
+            style={styles.resetIconBtn}
+            accessibilityLabel="Reset selections"
+            hitSlop={6}
+          >
+            <Ionicons name="refresh-outline" size={16} color={COLORS.textMuted} />
+          </TouchableOpacity>
+        </View>
       </View>
 
       <ScrollView
@@ -372,7 +415,36 @@ const makeStyles = (COLORS: ThemeColors) => StyleSheet.create({
     letterSpacing: 1.8,
   },
   title: { fontFamily: FONTS.serif, fontSize: 26, color: COLORS.text },
-  baseText: { fontFamily: FONTS.sansMedium, fontSize: 12.5, color: COLORS.textMuted, marginBottom: 4 },
+  studioActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 2,
+  },
+  inspirePill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: COLORS.primarySoft,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: RADIUS.pill,
+  },
+  inspireText: {
+    fontFamily: FONTS.sansSemiBold,
+    fontSize: 12,
+    color: COLORS.primary,
+  },
+  resetIconBtn: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: COLORS.surface,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   scroll: {
     paddingHorizontal: SPACING.xl,
     paddingTop: 4,

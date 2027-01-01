@@ -13,6 +13,7 @@ import {
   PanResponder,
   KeyboardAvoidingView,
   Platform,
+  Share,
 } from 'react-native';
 import { Image } from 'expo-image';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -25,6 +26,7 @@ import { PrimaryButton } from '../../components/PrimaryButton';
 import { HeaderBar } from '../../components/HeaderBar';
 import { DesignCard } from '../../components/DesignCard';
 import { inquireDesignOnWhatsApp } from '../../services/whatsapp';
+import { recordRecentlyViewed } from '../../services/recentlyViewed';
 import { Design } from '../../types';
 
 const FALLBACK_IMAGE =
@@ -51,7 +53,18 @@ export const DesignDetailsScreen: React.FC<{ route: any; navigation: any }> = ({
 
   useEffect(() => {
     setImgFailed(false);
-  }, [design?.imageUrl]);
+    if (design?.id) {
+      recordRecentlyViewed(design.id).catch(() => {});
+    }
+  }, [design?.id, design?.imageUrl]);
+
+  const handleShareDesign = async () => {
+    if (!design) return;
+    const cat = design.category?.name ? ` (${design.category.name})` : '';
+    await Share.share({
+      message: `Check out "${design.name}"${cat} on Ammaji Fashions — ${formatINR(design.price)}. Book with just 20% advance!`,
+    }).catch(() => {});
+  };
 
   const similarDesigns = useMemo(() => {
     if (!design) return [];
@@ -320,6 +333,15 @@ export const DesignDetailsScreen: React.FC<{ route: any; navigation: any }> = ({
             </TouchableOpacity>
 
             <TouchableOpacity
+              style={[styles.overlayBtn, styles.shareOverlayBtn]}
+              hitSlop={6}
+              onPress={handleShareDesign}
+              accessibilityLabel="Share design"
+            >
+              <Ionicons name="share-social-outline" size={18} color={COLORS.text} />
+            </TouchableOpacity>
+
+            <TouchableOpacity
               style={[styles.overlayBtn, styles.heartBtn]}
               hitSlop={6}
               onPress={() => {
@@ -550,6 +572,7 @@ const makeStyles = (COLORS: ThemeColors, isDark: boolean) => StyleSheet.create({
     justifyContent: 'center',
   },
   backBtn: { left: 16 },
+  shareOverlayBtn: { right: 62 },
   heartBtn: { right: 16 },
   zoomHint: {
     position: 'absolute',
