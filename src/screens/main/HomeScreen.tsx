@@ -46,7 +46,7 @@ const MiniBlouseSilhouette: React.FC = () => (
     />
     <Path
       d="M 155 112 C 172 138, 185 162, 200 172 C 215 162, 228 138, 245 112"
-      fill="#1F4037"
+      fill="#1A1A1A"
       stroke="#E6D4AE"
       strokeWidth={3}
     />
@@ -189,26 +189,26 @@ export const HomeScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
             label: 'Good morning',
             sub: 'Ready to craft your bridal look today?',
             icon: 'sunny-outline' as const,
-            colors: ['#241C14', '#332619'] as const,
-            titleColor: '#FAF7F2',
-            subColor: 'rgba(250,247,242,0.72)',
+            colors: ['#1E1D1C', '#262422'] as const,
+            titleColor: '#F2F1EE',
+            subColor: 'rgba(242,241,238,0.68)',
             eyebrowColor: COLORS.secondaryLight,
             iconColor: COLORS.secondaryLight,
-            iconBg: 'rgba(212,180,106,0.16)',
-            borderColor: '#443321',
+            iconBg: 'rgba(255,255,255,0.08)',
+            borderColor: '#302D2A',
           }
         : {
             eyebrow: 'MORNING EDIT',
             label: 'Good morning',
             sub: 'Ready to craft your bridal look today?',
             icon: 'sunny-outline' as const,
-            colors: ['#FFFDF6', '#F4E7CC'] as const,
-            titleColor: '#1F1918',
-            subColor: '#665B57',
-            eyebrowColor: '#8A6721',
-            iconColor: '#8A6721',
-            iconBg: 'rgba(138,103,33,0.1)',
-            borderColor: '#E8D8B8',
+            colors: ['#FBFBF9', '#F4F1EC'] as const,
+            titleColor: '#1A1A1A',
+            subColor: '#666460',
+            eyebrowColor: '#6F6052',
+            iconColor: '#6F6052',
+            iconBg: 'rgba(111,96,82,0.08)',
+            borderColor: '#E6E2DC',
           };
     }
     if (hour >= 12 && hour < 17) {
@@ -218,26 +218,26 @@ export const HomeScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
             label: 'Good afternoon',
             sub: 'Explore hand-embroidered silk styles.',
             icon: 'partly-sunny-outline' as const,
-            colors: ['#261B16', '#38251C'] as const,
-            titleColor: '#FAF7F2',
-            subColor: 'rgba(250,247,242,0.72)',
+            colors: ['#1D1C1B', '#252321'] as const,
+            titleColor: '#F2F1EE',
+            subColor: 'rgba(242,241,238,0.68)',
             eyebrowColor: COLORS.secondaryLight,
             iconColor: COLORS.secondaryLight,
-            iconBg: 'rgba(212,180,106,0.16)',
-            borderColor: '#4A3124',
+            iconBg: 'rgba(255,255,255,0.08)',
+            borderColor: '#302D2A',
           }
         : {
             eyebrow: 'AFTERNOON EDIT',
             label: 'Good afternoon',
             sub: 'Explore hand-embroidered silk styles.',
             icon: 'partly-sunny-outline' as const,
-            colors: ['#FBF6EE', '#EDE0CC'] as const,
-            titleColor: '#1F1918',
-            subColor: '#62564F',
-            eyebrowColor: '#8C5B24',
-            iconColor: '#8C5B24',
-            iconBg: 'rgba(140,91,36,0.1)',
-            borderColor: '#E2D2BA',
+            colors: ['#F9F8F6', '#F1EFEA'] as const,
+            titleColor: '#1A1A1A',
+            subColor: '#666460',
+            eyebrowColor: '#6F6052',
+            iconColor: '#6F6052',
+            iconBg: 'rgba(111,96,82,0.08)',
+            borderColor: '#E6E2DC',
           };
     }
     if (hour >= 17 && hour < 21) {
@@ -247,26 +247,26 @@ export const HomeScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
             label: 'Good evening',
             sub: 'Unwind and browse custom blouse cuts.',
             icon: 'cloudy-night-outline' as const,
-            colors: ['#182622', '#223630'] as const,
-            titleColor: '#EEF2F0',
-            subColor: 'rgba(238,242,240,0.72)',
-            eyebrowColor: COLORS.primaryLight,
-            iconColor: COLORS.primaryLight,
-            iconBg: 'rgba(124,184,166,0.16)',
-            borderColor: '#2E4740',
+            colors: ['#1B1B1B', '#242322'] as const,
+            titleColor: '#F2F1EE',
+            subColor: 'rgba(242,241,238,0.68)',
+            eyebrowColor: COLORS.secondaryLight,
+            iconColor: COLORS.secondaryLight,
+            iconBg: 'rgba(255,255,255,0.08)',
+            borderColor: '#2E2D2B',
           }
         : {
             eyebrow: 'EVENING EDIT',
             label: 'Good evening',
             sub: 'Unwind and browse custom blouse cuts.',
             icon: 'cloudy-night-outline' as const,
-            colors: ['#EDF3F1', '#DCE7E3'] as const,
-            titleColor: '#1E2421',
-            subColor: '#52605A',
-            eyebrowColor: COLORS.primary,
-            iconColor: COLORS.primary,
-            iconBg: 'rgba(47,93,80,0.1)',
-            borderColor: '#CBDAD5',
+            colors: ['#F7F6F4', '#EFECE7'] as const,
+            titleColor: '#1A1A1A',
+            subColor: '#666460',
+            eyebrowColor: '#6F6052',
+            iconColor: '#6F6052',
+            iconBg: 'rgba(111,96,82,0.08)',
+            borderColor: '#E4E0D9',
           };
     }
     return {
@@ -274,13 +274,13 @@ export const HomeScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
       label: 'Good night',
       sub: 'Save your favorite cuts to revisit anytime.',
       icon: 'moon-outline' as const,
-      colors: ['#172421', '#223530'] as const,
-      titleColor: '#EEF2F0',
-      subColor: 'rgba(238,242,240,0.72)',
+      colors: ['#191919', '#232221'] as const,
+      titleColor: '#F2F1EE',
+      subColor: 'rgba(242,241,238,0.68)',
       eyebrowColor: COLORS.secondaryLight,
       iconColor: COLORS.secondaryLight,
-      iconBg: 'rgba(232,217,193,0.14)',
-      borderColor: '#2E453F',
+      iconBg: 'rgba(255,255,255,0.08)',
+      borderColor: '#2C2B29',
     };
   }, [hour, isDark, COLORS]);
 
@@ -1187,8 +1187,8 @@ const makeStyles = (COLORS: ThemeColors, isDark: boolean) => StyleSheet.create({
     alignItems: 'flex-end',
     justifyContent: 'space-between',
     paddingHorizontal: SPACING.xl,
-    marginTop: 24,
-    marginBottom: 12,
+    marginTop: 28,
+    marginBottom: 14,
   },
   sectionEyebrow: {
     fontFamily: FONTS.sansSemiBold,
@@ -1383,14 +1383,14 @@ const makeStyles = (COLORS: ThemeColors, isDark: boolean) => StyleSheet.create({
   },
   processCard: {
     flex: 1,
-    backgroundColor: COLORS.surface,
-    borderWidth: 1,
+    backgroundColor: isDark ? COLORS.surface : COLORS.surfaceWarm,
+    borderWidth: StyleSheet.hairlineWidth,
     borderColor: COLORS.border,
-    borderRadius: RADIUS.md,
-    paddingVertical: 14,
+    borderRadius: RADIUS.lg,
+    paddingVertical: 16,
     paddingHorizontal: 8,
     alignItems: 'center',
-    minHeight: 132,
+    minHeight: 134,
   },
   processArrow: {
     width: 18,

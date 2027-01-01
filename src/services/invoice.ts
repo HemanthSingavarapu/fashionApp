@@ -156,7 +156,7 @@ function buildInvoiceHtml(order: Order): string {
         .box p { margin: 3px 0; font-size: 12.5px; line-height: 1.45; }
         table { width: 100%; border-collapse: collapse; margin-top: 8px; }
         th {
-          background: #2F5D50;
+          background: #1C1C1C;
           color: #FFFFFF;
           padding: 10px 12px;
           text-align: left;

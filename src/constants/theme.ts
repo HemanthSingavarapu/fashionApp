@@ -1,91 +1,91 @@
 export const LIGHT_COLORS = {
-  // Serene Boutique Palette — deep eucalyptus sage, warm linen ivory & soft sand
-  primary: '#2F5D50', // Calm Deep Sage
-  primaryLight: '#528274', // Muted Eucalyptus
-  primaryDark: '#1F4037', // Deep Forest Slate
-  primaryFill: '#2F5D50', // Solid button/chip fill with crisp white text
-  primarySoft: '#EAF1EE', // Whisper Sage Tint
+  // Classic Minimal — pure white, soft charcoal & muted warm taupe
+  primary: '#1C1C1C', // Soft Charcoal
+  primaryLight: '#4F4D4A', // Warm Slate
+  primaryDark: '#1A1A1A', // Deep Charcoal Card
+  primaryFill: '#1C1C1C', // Solid button/chip fill with crisp white text
+  primarySoft: '#F2F1EE', // Whisper Stone Tint
 
-  secondary: '#B08E62', // Soft Warm Sand
-  secondaryLight: '#E4D5BF', // Pale Champagne Linen
-  secondaryBorder: '#DDD2C3', // Soft Sand Card Border
-  secondaryDark: '#7A5E3A', // Warm Walnut Bronze (high contrast on light)
-  secondarySoft: '#F5F1EA', // Soft Cream Tint
+  secondary: '#8C7B6B', // Muted Warm Taupe
+  secondaryLight: '#D8CFC5', // Soft Warm Sand
+  secondaryBorder: '#E3DDD5', // Delicate Taupe Hairline
+  secondaryDark: '#6F6052', // Warm Taupe Text (6.05:1 on white)
+  secondarySoft: '#F8F6F2', // Warm Off-White Tint
 
-  background: '#F7F5F0', // Soft Warm Linen Ivory
-  surface: '#FFFFFF', // Crisp Paper White
-  surfaceElevated: '#EFECE5', // Gentle Stone Linen
-  surfaceWarm: '#F2EFE9', // Subtle Alabaster Input Fill
+  background: '#FFFFFF', // Pure Crisp White
+  surface: '#FFFFFF', // Clean Card White
+  surfaceElevated: '#F4F2EE', // Soft Stone Fill
+  surfaceWarm: '#F7F6F3', // Alabaster Input Fill
 
-  text: '#1E2421', // Soft Charcoal Ink
-  textMuted: '#5E6862', // Muted Sage Gray
-  textLight: '#8D9690', // Mist Gray
+  text: '#1A1A1A', // Soft Charcoal Ink
+  textMuted: '#666460', // Balanced Warm Gray
+  textLight: '#9A9691', // Subtle Mist Gray
   textInverse: '#FFFFFF',
 
-  border: '#E2DFD8', // Hairline Warm Stone
-  borderLight: '#ECE9E2', // Subtle Divider
+  border: '#E6E4DF', // Hairline Stone Border
+  borderLight: '#F0EEEA', // Whisper Divider
 
-  success: '#2E7D5B', // Calm Forest Green
-  successFill: '#2E7D5B',
-  successSoft: '#EBF4F0',
-  warning: '#9A6B25', // Soft Warm Amber
-  warningSoft: '#FBF5E9',
-  error: '#A84444', // Soft Terracotta Red
-  errorFill: '#A84444',
-  errorBorder: '#E4CECE',
-  errorSoft: '#F9EFEF',
-  info: '#35668C', // Calm Slate Blue
-  infoSoft: '#EDF3F8',
+  success: '#2E6F4E', // Muted Botanical Green
+  successFill: '#2E6F4E',
+  successSoft: '#EFF5F1',
+  warning: '#8E6A32', // Muted Warm Ochre
+  warningSoft: '#F9F5EE',
+  error: '#9E4040', // Soft Muted Clay Red
+  errorFill: '#9E4040',
+  errorBorder: '#E4D2D2',
+  errorSoft: '#F8F1F1',
+  info: '#3E5E7A', // Muted Steel Blue
+  infoSoft: '#F0F4F7',
 
-  whatsapp: '#228B4E',
-  whatsappDark: '#1A6F3E',
+  whatsapp: '#1E874B',
+  whatsappDark: '#166D3B',
 
-  overlay: 'rgba(20, 26, 23, 0.42)',
+  overlay: 'rgba(18, 18, 18, 0.44)',
 } as const;
 
 export const DARK_COLORS: { [K in keyof typeof LIGHT_COLORS]: string } = {
-  // Serene Slate Forest Dark — calm pine charcoal, soft sea-sage & warm sand
-  primary: '#7CB8A6', // Soft Sea-Sage (high contrast on dark)
-  primaryLight: '#A3CFC2', // Mist Sage
-  primaryDark: '#203B34', // Calm Deep Forest Card
-  primaryFill: '#366B5C', // Rich Calm Sage fill (6.1:1 contrast with white text)
-  primarySoft: '#1D2E29', // Muted Pine Tint
+  // Classic Minimal Dark — true graphite, charcoal & warm taupe
+  primary: '#EBE7E0', // Warm Soft Off-White (14.27:1 on surface)
+  primaryLight: '#D2CBC1', // Soft Warm Sand
+  primaryDark: '#222120', // Sleek Matte Charcoal Card
+  primaryFill: '#3E3A35', // Warm Taupe-Charcoal fill (11.28:1 with white text)
+  primarySoft: '#242321', // Subtle Elevated Taupe Tint
 
-  secondary: '#CBB086', // Soft Warm Champagne
-  secondaryLight: '#E8D9C1', // Pale Linen Gold
-  secondaryBorder: '#3D372E', // Muted Sand Border
-  secondaryDark: '#D8BF98', // Crisp Sand Text on dark
-  secondarySoft: '#29251F', // Soft Warm Dark Tint
+  secondary: '#B8A896', // Muted Warm Taupe
+  secondaryLight: '#DDD3C7', // Pale Warm Linen
+  secondaryBorder: '#36332F', // Hairline Taupe-Gray
+  secondaryDark: '#CBBBA8', // Crisp Warm Taupe Text (9.39:1 on surface)
+  secondarySoft: '#201E1C', // Soft Dark Warm Tint
 
-  background: '#111514', // Calm Deep Slate-Charcoal
-  surface: '#191F1D', // Soft Pine Charcoal Card
-  surfaceElevated: '#222A28', // Elevated Mist Slate
-  surfaceWarm: '#1E2624', // Subtle Input Fill
+  background: '#101010', // Calm True Graphite
+  surface: '#191919', // Clean Charcoal Card
+  surfaceElevated: '#232323', // Elevated Graphite
+  surfaceWarm: '#1F1F1F', // Subtle Input Fill
 
-  text: '#EEF2F0', // Soft Warm Off-White
-  textMuted: '#A4B0AA', // Calm Silver-Sage
-  textLight: '#76837D', // Muted Slate
+  text: '#F2F1EE', // Crisp Soft White (16.85:1 on bg)
+  textMuted: '#A3A09A', // Balanced Neutral Gray
+  textLight: '#74716C', // Muted Gray
   textInverse: '#FFFFFF',
 
-  border: '#2B3532', // Delicate Hairline Border
-  borderLight: '#242C2A', // Subtle Divider
+  border: '#2A2927', // Delicate Hairline Border
+  borderLight: '#21201E', // Subtle Divider
 
-  success: '#63BA93', // Calm Luminous Mint-Sage
-  successFill: '#2E7656', // Deep Calm Green fill (5.4:1 contrast with white text)
-  successSoft: '#172922',
-  warning: '#DBAC63', // Soft Honey Sand
-  warningSoft: '#2B2418',
-  error: '#DD7B7B', // Soft Muted Coral
-  errorFill: '#A84848', // Calm Terracotta fill (5.3:1 contrast with white text)
-  errorBorder: '#503232', // Muted Rose-Slate Border
-  errorSoft: '#2B1D1D',
-  info: '#78ADDA', // Soft Slate Sky
-  infoSoft: '#18242F',
+  success: '#68B48B', // Soft Muted Mint
+  successFill: '#2E6A4A', // Deep Botanical fill
+  successSoft: '#19261F',
+  warning: '#D4AC6E', // Soft Warm Ochre
+  warningSoft: '#262118',
+  error: '#D97E7E', // Soft Clay Rose
+  errorFill: '#8F3E3E', // Muted Clay fill
+  errorBorder: '#473131', // Subtle Border
+  errorSoft: '#261C1C',
+  info: '#84AAC9', // Soft Steel Blue
+  infoSoft: '#192229',
 
   whatsapp: '#2EA861',
   whatsappDark: '#238A4E',
 
-  overlay: 'rgba(8, 12, 10, 0.65)',
+  overlay: 'rgba(0, 0, 0, 0.68)',
 };
 
 export type ThemeColors = { [K in keyof typeof LIGHT_COLORS]: string };

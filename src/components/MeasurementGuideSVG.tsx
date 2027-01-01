@@ -29,8 +29,8 @@ export const MeasurementGuideSVG: React.FC = () => {
         </SvgText>
 
         {/* 2. Bust line */}
-        <Line x1="117" y1="108" x2="203" y2="108" stroke="#2F5D50" strokeWidth={2} strokeDasharray="4,2" />
-        <Circle cx="160" cy="108" r="9" fill="#2F5D50" />
+        <Line x1="117" y1="108" x2="203" y2="108" stroke="#1C1C1C" strokeWidth={2} strokeDasharray="4,2" />
+        <Circle cx="160" cy="108" r="9" fill="#1C1C1C" />
         <SvgText x="160" y="112" fontSize="10" fontWeight="bold" fill="#fff" textAnchor="middle">
           2
         </SvgText>
@@ -50,8 +50,8 @@ export const MeasurementGuideSVG: React.FC = () => {
         </SvgText>
 
         {/* 5. Sleeve length */}
-        <Line x1="70" y1="74" x2="96" y2="48" stroke="#4D7C6E" strokeWidth={2} strokeDasharray="4,2" />
-        <Circle cx="72" cy="54" r="9" fill="#4D7C6E" />
+        <Line x1="70" y1="74" x2="96" y2="48" stroke="#7A6A5B" strokeWidth={2} strokeDasharray="4,2" />
+        <Circle cx="72" cy="54" r="9" fill="#7A6A5B" />
         <SvgText x="72" y="58" fontSize="10" fontWeight="bold" fill="#fff" textAnchor="middle">
           5
         </SvgText>
@@ -78,10 +78,10 @@ export const MeasurementGuideSVG: React.FC = () => {
       <View style={styles.legend}>
         {[
           { n: '1', label: 'Shoulder width', color: '#B45309' },
-          { n: '2', label: 'Full Bust round', color: '#2F5D50' },
+          { n: '2', label: 'Full Bust round', color: '#1C1C1C' },
           { n: '3', label: 'Under-bust Waist', color: '#1E7A3E' },
           { n: '4', label: 'Blouse Length', color: '#1D4ED8' },
-          { n: '5', label: 'Sleeve Length', color: '#4D7C6E' },
+          { n: '5', label: 'Sleeve Length', color: '#7A6A5B' },
           { n: '6', label: 'Armhole Round', color: '#A8871E' },
           { n: '7', label: 'Front / Back Neck', color: '#C92A2A' },
         ].map((item) => (
