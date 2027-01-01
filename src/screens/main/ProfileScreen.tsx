@@ -13,7 +13,9 @@ import {
   Platform,
   Animated,
   PanResponder,
+  ActivityIndicator,
 } from 'react-native';
+import * as Updates from 'expo-updates';
 import { showAtelierPrompt } from '../../components/AtelierPrompt';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -76,6 +78,51 @@ export const ProfileScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
   const [addrState, setAddrState] = useState('');
   const [addrPincode, setAddrPincode] = useState('');
   const [locating, setLocating] = useState(false);
+  const [checkingUpdate, setCheckingUpdate] = useState(false);
+
+  const shortUpdateId = Updates.isEnabled && Updates.updateId ? Updates.updateId.slice(0, 7) : null;
+
+  const handleCheckForUpdate = async () => {
+    if (__DEV__ || !Updates.isEnabled) {
+      showAtelierPrompt(
+        'Updates Not Active',
+        'Live app updates are only active inside the installed APK build.'
+      );
+      return;
+    }
+    setCheckingUpdate(true);
+    try {
+      const res = await Updates.checkForUpdateAsync();
+      if (!res.isAvailable) {
+        showAtelierPrompt(
+          'Up to Date',
+          `You are on the latest version (v1.0.0${shortUpdateId ? ` • Update ${shortUpdateId}` : ''}).`
+        );
+        return;
+      }
+      await Updates.fetchUpdateAsync();
+      showAtelierPrompt(
+        'Update Ready',
+        'The latest version has been downloaded. Restart now to apply it.',
+        [
+          { text: 'Later', style: 'cancel' },
+          {
+            text: 'Restart Now',
+            onPress: () => {
+              Updates.reloadAsync().catch(() => {});
+            },
+          },
+        ]
+      );
+    } catch {
+      showAtelierPrompt(
+        'Check Failed',
+        'Could not check for updates right now. Please check your internet connection.'
+      );
+    } finally {
+      setCheckingUpdate(false);
+    }
+  };
 
   const editSheetY = useRef(new Animated.Value(0)).current;
   const addrSheetY = useRef(new Animated.Value(0)).current;
@@ -533,9 +580,29 @@ export const ProfileScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
           />
         ) : null}
 
-        <Text style={styles.footer}>
-          {APP_CONFIG.brandName} • {APP_CONFIG.location}
-        </Text>
+        <View style={styles.footerWrap}>
+          <Text style={styles.footer}>
+            {APP_CONFIG.brandName} • {APP_CONFIG.location}
+          </Text>
+          <Text style={styles.versionText}>
+            {`v1.0.0 • ${shortUpdateId ? `Update ${shortUpdateId}` : 'Embedded build'}`}
+          </Text>
+          <TouchableOpacity
+            activeOpacity={0.7}
+            onPress={handleCheckForUpdate}
+            disabled={checkingUpdate}
+            style={styles.updateBtn}
+          >
+            {checkingUpdate ? (
+              <ActivityIndicator size="small" color={COLORS.secondaryDark} />
+            ) : (
+              <Ionicons name="refresh-outline" size={13} color={COLORS.secondaryDark} />
+            )}
+            <Text style={styles.updateBtnText}>
+              {checkingUpdate ? 'Checking...' : 'Check for updates'}
+            </Text>
+          </TouchableOpacity>
+        </View>
       </ScrollView>
 
       {/* Edit Profile Modal */}
@@ -899,12 +966,39 @@ const makeStyles = (COLORS: ThemeColors) => StyleSheet.create({
   },
   menuTitle: { fontFamily: FONTS.sansMedium, fontSize: 14.5, color: COLORS.text },
   menuSub: { fontFamily: FONTS.sans, fontSize: 12, color: COLORS.textLight, marginTop: 1 },
+  footerWrap: {
+    alignItems: 'center',
+    marginTop: 24,
+    gap: 5,
+  },
   footer: {
     fontFamily: FONTS.sans,
     fontSize: 11.5,
     color: COLORS.textLight,
     textAlign: 'center',
-    marginTop: 24,
+  },
+  versionText: {
+    fontFamily: FONTS.sansMedium,
+    fontSize: 11,
+    color: COLORS.textMuted,
+    letterSpacing: 0.3,
+  },
+  updateBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    marginTop: 6,
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    borderRadius: RADIUS.pill,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    backgroundColor: COLORS.surfaceWarm,
+  },
+  updateBtnText: {
+    fontFamily: FONTS.sansMedium,
+    fontSize: 12,
+    color: COLORS.secondaryDark,
   },
   modalBackdrop: { flex: 1, backgroundColor: COLORS.overlay, justifyContent: 'flex-end' },
   sheetHandle: {
