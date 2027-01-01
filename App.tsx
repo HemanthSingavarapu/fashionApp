@@ -1,7 +1,8 @@
-import React, { useEffect } from 'react';
-import { View, ActivityIndicator, StyleSheet } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { View, ActivityIndicator, StyleSheet, AppState } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
+import * as Updates from 'expo-updates';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import {
   useFonts,
@@ -20,10 +21,38 @@ import { COLORS } from './src/constants/theme';
 
 const AppShell: React.FC = () => {
   const { isDark, colors } = useTheme();
+  const checkingUpdateRef = useRef(false);
 
   useEffect(() => {
     SystemUI.setBackgroundColorAsync(colors.background).catch(() => {});
   }, [colors.background]);
+
+  // Auto-check & apply EAS OTA updates on launch and when returning to foreground
+  useEffect(() => {
+    if (__DEV__ || !Updates.isEnabled) return;
+
+    const checkAndApply = async () => {
+      if (checkingUpdateRef.current) return;
+      checkingUpdateRef.current = true;
+      try {
+        const res = await Updates.checkForUpdateAsync();
+        if (res.isAvailable) {
+          await Updates.fetchUpdateAsync();
+          await Updates.reloadAsync();
+        }
+      } catch {
+        // Silent failure when offline or rate-limited
+      } finally {
+        checkingUpdateRef.current = false;
+      }
+    };
+
+    checkAndApply();
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') checkAndApply();
+    });
+    return () => sub.remove();
+  }, []);
 
   return (
     <View style={[styles.shell, { backgroundColor: colors.background }]}>
