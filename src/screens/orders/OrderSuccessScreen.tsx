@@ -68,7 +68,10 @@ export const OrderSuccessScreen: React.FC<{ route: any; navigation: any }> = ({
     );
   }
 
-  const isCounterOrder = Boolean(order.transactionNumber?.startsWith('COUNTER-'));
+  const isCounterOrder = Boolean(
+    order.transactionNumber?.startsWith('CASHCTR') ||
+      order.transactionNumber?.startsWith('COUNTER-')
+  );
   const isConfirmed =
     order.paymentStatus === 'SUCCESS' || order.orderStatus === 'PAYMENT_CONFIRMED';
 
@@ -112,7 +115,7 @@ export const OrderSuccessScreen: React.FC<{ route: any; navigation: any }> = ({
           <Text style={styles.title}>Thank you for your order</Text>
           <Text style={styles.subtitle}>
             {isCounterOrder
-              ? 'Show this order number at our Dwaraka Nagar counter to pay by cash or UPI when dropping off your saree cloth.'
+              ? 'Visit our Dwaraka Nagar counter within 48 hours to pay by cash or UPI and confirm your tailoring slot.'
               : isConfirmed
               ? 'Payment confirmed and your tailoring slot is reserved at our Visakhapatnam atelier.'
               : 'Our atelier is verifying your payment reference and will confirm your slot shortly.'}

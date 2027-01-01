@@ -89,6 +89,7 @@ export const CheckoutScreen: React.FC<{ route: any; navigation: any }> = ({
     savedAddresses,
     addOrUpdateAddress,
     createOrder,
+    submitUtr,
     recordDemoPayment,
     cancelOrder,
     refreshOrders,
@@ -491,6 +492,13 @@ export const CheckoutScreen: React.FC<{ route: any; navigation: any }> = ({
     setStep('PAYMENT');
   };
 
+  // Counter option is strictly for walk-in / in-store orders (not Self Courier)
+  useEffect(() => {
+    if (courierOption === 'SELF' && payMethod === 'COUNTER') {
+      setPayMethod('UPI');
+    }
+  }, [courierOption, payMethod]);
+
   const handlePay = useCallback(async () => {
     if (!createdOrder) return;
     if (payMethod === 'CARD') {
@@ -518,19 +526,21 @@ export const CheckoutScreen: React.FC<{ route: any; navigation: any }> = ({
     }
 
     if (payMethod === 'COUNTER') {
-      const counterRef = `COUNTER-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${Math.floor(
+      const counterRef = `CASHCTR${new Date().toISOString().slice(0, 10).replace(/-/g, '')}${Math.floor(
         1000 + Math.random() * 9000
       )}`;
       setSubmitting(true);
-      try {
-        if (!isDemoSession) {
-          await refreshOrders(false);
-        }
-      } catch {
-        // Non-blocking refresh
-      }
+      const utrRes = await submitUtr(createdOrder.id, counterRef, paymentType);
       isCompletingRef.current = true;
       setSubmitting(false);
+      if (!utrRes.success) {
+        isCompletingRef.current = false;
+        showAtelierPrompt(
+          'Could Not Reserve Order',
+          utrRes.error || 'Please try again in a moment.'
+        );
+        return;
+      }
       setPaymentCompleted(true);
       navigation.replace('OrderSuccess', {
         order: {
@@ -539,8 +549,8 @@ export const CheckoutScreen: React.FC<{ route: any; navigation: any }> = ({
           paidAmount: 0,
           balanceAmount: totalAmount,
           transactionNumber: counterRef,
-          paymentStatus: 'PENDING',
-          orderStatus: createdOrder.orderStatus || 'PENDING_PAYMENT',
+          paymentStatus: 'UNDER_REVIEW',
+          orderStatus: 'PAYMENT_UNDER_REVIEW',
         },
       });
       return;
@@ -620,6 +630,7 @@ export const CheckoutScreen: React.FC<{ route: any; navigation: any }> = ({
     cardExpiry,
     cardCvv,
     isDemoSession,
+    submitUtr,
     recordDemoPayment,
     paymentType,
     payableNow,
@@ -1416,34 +1427,40 @@ export const CheckoutScreen: React.FC<{ route: any; navigation: any }> = ({
                       Card
                     </Text>
                   </TouchableOpacity>
-                  <TouchableOpacity
-                    activeOpacity={0.85}
-                    onPress={() => {
-                      setPayMethod('COUNTER');
-                    }}
-                    style={[
-                      styles.methodTab,
-                      payMethod === 'COUNTER' && styles.methodTabActive,
-                    ]}
-                  >
-                    <Ionicons
-                      name="storefront-outline"
-                      size={15}
-                      color={payMethod === 'COUNTER' ? '#FFFFFF' : COLORS.textMuted}
-                    />
-                    <Text
+                  {courierOption === 'BOUTIQUE' ? (
+                    <TouchableOpacity
+                      activeOpacity={0.85}
+                      onPress={() => {
+                        setPayMethod('COUNTER');
+                      }}
                       style={[
-                        styles.methodTabText,
-                        payMethod === 'COUNTER' && styles.methodTabTextActive,
+                        styles.methodTab,
+                        payMethod === 'COUNTER' && styles.methodTabActive,
                       ]}
                     >
-                      Counter
-                    </Text>
-                  </TouchableOpacity>
+                      <Ionicons
+                        name="storefront-outline"
+                        size={15}
+                        color={payMethod === 'COUNTER' ? '#FFFFFF' : COLORS.textMuted}
+                      />
+                      <Text
+                        style={[
+                          styles.methodTabText,
+                          payMethod === 'COUNTER' && styles.methodTabTextActive,
+                        ]}
+                      >
+                        Counter
+                      </Text>
+                    </TouchableOpacity>
+                  ) : null}
                 </View>
 
                 {payMethod === 'COUNTER' ? (
                   <View style={styles.counterBody}>
+                    <View style={styles.counterWalkInPill}>
+                      <Ionicons name="walk-outline" size={12} color={COLORS.warning} />
+                      <Text style={styles.counterWalkInText}>WALK-IN / IN-STORE ONLY</Text>
+                    </View>
                     <View style={styles.counterIconWrap}>
                       <Ionicons name="storefront-outline" size={24} color={COLORS.primary} />
                     </View>
@@ -1455,6 +1472,12 @@ export const CheckoutScreen: React.FC<{ route: any; navigation: any }> = ({
                       </Text>{' '}
                       by cash or UPI at our counter when you drop off your saree cloth.
                     </Text>
+                    <View style={styles.counterHoldBanner}>
+                      <Ionicons name="time-outline" size={15} color={COLORS.warning} />
+                      <Text style={styles.counterHoldText}>
+                        48-hour hold: Visit our counter within 48 hours to confirm your tailoring slot.
+                      </Text>
+                    </View>
                     <View style={styles.counterAddrPill}>
                       <Ionicons name="location-outline" size={14} color={COLORS.secondaryDark} />
                       <Text style={styles.counterAddrText} numberOfLines={2}>
@@ -2730,6 +2753,42 @@ const makeStyles = (COLORS: ThemeColors) => StyleSheet.create({
     paddingHorizontal: 18,
     paddingBottom: 20,
     paddingTop: 6,
+  },
+  counterWalkInPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.warningSoft,
+    marginBottom: 12,
+  },
+  counterWalkInText: {
+    fontFamily: FONTS.sansBold,
+    fontSize: 9.5,
+    color: COLORS.warning,
+    letterSpacing: 1,
+  },
+  counterHoldBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+    borderRadius: RADIUS.md,
+    backgroundColor: COLORS.warningSoft,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: COLORS.secondaryBorder,
+    width: '100%',
+  },
+  counterHoldText: {
+    fontFamily: FONTS.sansMedium,
+    fontSize: 12,
+    color: COLORS.warning,
+    flex: 1,
+    lineHeight: 17,
   },
   counterIconWrap: {
     width: 52,

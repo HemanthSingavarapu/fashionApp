@@ -339,6 +339,10 @@ export const AdminPortalScreen: React.FC<{ navigation: any }> = ({ navigation })
               </View>
             ) : (
               allOrders.map((order) => {
+                const isCounter = Boolean(
+                  order.transactionNumber?.startsWith('CASHCTR') ||
+                    order.transactionNumber?.startsWith('COUNTER-')
+                );
                 const needsVerify =
                   order.paymentStatus === 'UNDER_REVIEW' ||
                   order.paymentStatus === 'PENDING' ||
@@ -357,7 +361,15 @@ export const AdminPortalScreen: React.FC<{ navigation: any }> = ({ navigation })
                 return (
                   <View key={order.id} style={styles.card}>
                     <View style={styles.rowBetween}>
-                      <Text style={styles.orderNo}>#{order.orderNumber}</Text>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                        <Text style={styles.orderNo}>#{order.orderNumber}</Text>
+                        {isCounter ? (
+                          <View style={styles.counterBadge}>
+                            <Ionicons name="storefront-outline" size={11} color={COLORS.warning} />
+                            <Text style={styles.counterBadgeText}>Cash at Counter</Text>
+                          </View>
+                        ) : null}
+                      </View>
                       <Text style={styles.statusPill}>{formatStatusLabel(order.orderStatus)}</Text>
                     </View>
                     <Text style={styles.designTitle}>
@@ -373,8 +385,8 @@ export const AdminPortalScreen: React.FC<{ navigation: any }> = ({ navigation })
                     {needsVerify && order.orderStatus !== 'CANCELLED' ? (
                       <View style={styles.btnRow}>
                         <PrimaryButton
-                          title="Verify UTR"
-                          icon="checkmark-circle-outline"
+                          title={isCounter ? 'Mark Cash Received' : 'Verify UTR'}
+                          icon={isCounter ? 'cash-outline' : 'checkmark-circle-outline'}
                           size="sm"
                           style={{ flex: 1 }}
                           onPress={async () => {
@@ -383,7 +395,12 @@ export const AdminPortalScreen: React.FC<{ navigation: any }> = ({ navigation })
                               showAtelierPrompt('Error', res.error || 'Payment verification failed.');
                               return;
                             }
-                            showAtelierPrompt('Verified', `Order #${order.orderNumber} payment confirmed.`);
+                            showAtelierPrompt(
+                              isCounter ? 'Cash Received' : 'Verified',
+                              isCounter
+                                ? `Order #${order.orderNumber} marked paid at counter.`
+                                : `Order #${order.orderNumber} payment confirmed.`
+                            );
                           }}
                         />
                         <PrimaryButton
@@ -812,6 +829,20 @@ const makeStyles = (COLORS: ThemeColors) => StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 3,
     borderRadius: RADIUS.pill,
+  },
+  counterBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.warningSoft,
+  },
+  counterBadgeText: {
+    fontFamily: FONTS.sansSemiBold,
+    fontSize: 10,
+    color: COLORS.warning,
   },
   designTitle: { fontFamily: FONTS.serifMedium, fontSize: 16, color: COLORS.text, marginTop: 6 },
   meta: { fontFamily: FONTS.sans, fontSize: 12, color: COLORS.textMuted, marginTop: 2 },

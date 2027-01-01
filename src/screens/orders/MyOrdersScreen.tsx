@@ -89,6 +89,10 @@ export const MyOrdersScreen: React.FC<{ navigation: any }> = ({ navigation }) =>
     const isCancelled = item.orderStatus === 'CANCELLED';
     const isDelivered = item.orderStatus === 'DELIVERED';
     const isRejected = item.orderStatus === 'PAYMENT_REJECTED';
+    const isCounter = Boolean(
+      item.transactionNumber?.startsWith('CASHCTR') ||
+        item.transactionNumber?.startsWith('COUNTER-')
+    );
     const badgeBg = isCancelled
       ? COLORS.errorSoft
       : isDelivered
@@ -144,7 +148,15 @@ export const MyOrdersScreen: React.FC<{ navigation: any }> = ({ navigation }) =>
               {formatINR(item.amount)} •{' '}
               {item.measurementType === 'SAMPLE_BLOUSE' ? 'Sample Fit' : 'Custom Fit'}
             </Text>
-            <Text style={styles.date}>{dateLabel}</Text>
+            <View style={styles.metaBottomRow}>
+              <Text style={styles.date}>{dateLabel}</Text>
+              {isCounter ? (
+                <View style={styles.counterBadge}>
+                  <Ionicons name="storefront-outline" size={11} color={COLORS.warning} />
+                  <Text style={styles.counterBadgeText}>Cash at Counter</Text>
+                </View>
+              ) : null}
+            </View>
           </View>
         </View>
 
@@ -343,7 +355,28 @@ const makeStyles = (COLORS: ThemeColors) => StyleSheet.create({
   },
   topRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 6 },
   orderNo: { fontFamily: FONTS.sansSemiBold, fontSize: 13, color: COLORS.primary },
-  date: { fontFamily: FONTS.sans, fontSize: 11.5, color: COLORS.textLight, marginTop: 2 },
+  date: { fontFamily: FONTS.sans, fontSize: 11.5, color: COLORS.textLight },
+  metaBottomRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 3,
+    gap: 8,
+  },
+  counterBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.warningSoft,
+  },
+  counterBadgeText: {
+    fontFamily: FONTS.sansSemiBold,
+    fontSize: 10,
+    color: COLORS.warning,
+  },
   badge: { paddingHorizontal: 10, paddingVertical: 3, borderRadius: RADIUS.pill },
   badgeText: { fontFamily: FONTS.sansSemiBold, fontSize: 10.5 },
   designName: { fontFamily: FONTS.serifMedium, fontSize: 16, color: COLORS.text, marginTop: 6 },
