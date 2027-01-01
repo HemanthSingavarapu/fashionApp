@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect } from 'react';
+import React, { useRef, useState, useMemo, useEffect } from 'react';
 import {
   View,
   Text,
@@ -10,116 +10,98 @@ import {
   Animated,
   Easing,
 } from 'react-native';
-import { Image, ImageContentPosition } from 'expo-image';
-import { LinearGradient } from 'expo-linear-gradient';
+import { Image } from 'expo-image';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useTheme } from '../../context/ThemeContext';
 import { useAuth } from '../../context/AuthContext';
-import { FONTS, RADIUS, SPACING } from '../../constants/theme';
+import { PrimaryButton } from '../../components/PrimaryButton';
+import {
+  DressFormAnimation,
+  NeedleThreadAnimation,
+  GiftParcelAnimation,
+} from '../../components/OnboardingAnimations';
+import { FONTS, RADIUS, SPACING, ThemeColors } from '../../constants/theme';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
-const PARALLAX_BLEED = 28;
-const PROGRESS_TRACK_WIDTH = SCREEN_WIDTH - SPACING.xl * 2;
 
 interface IntroSlide {
   id: string;
-  step: string;
+  tag: string;
   title: string;
-  subtitle: string;
-  image: number;
-  contentPosition: ImageContentPosition;
+  description: string;
+  renderAnimation: () => React.ReactElement;
 }
 
-// Tailored focal positions so each 16:9 editorial photograph frames its main subject cleanly on portrait phones
 const INTRO_SLIDES: IntroSlide[] = [
   {
-    id: 'bridal',
-    step: '01',
+    id: 'atelier',
+    tag: '01  —  BESPOKE',
     title: 'Bridal & Silk\nBlouses',
-    subtitle: 'Handcrafted Maggam, Aari & Zardosi work tailored in Visakhapatnam.',
-    image: require('../../../assets/carousel/carousel4.jpg'),
-    contentPosition: { left: '80%', top: '0%' },
+    description: 'Hand-embroidered Maggam, Aari & Zardosi work tailored in Visakhapatnam.',
+    renderAnimation: () => <DressFormAnimation />,
   },
   {
-    id: 'fit',
-    step: '02',
-    title: 'Tailored to\nYour Fit',
-    subtitle: 'Customize necklines, back cuts, sleeves & piping with live previews.',
-    image: require('../../../assets/carousel/carousel3.jpg'),
-    contentPosition: { left: '74%', top: '12%' },
+    id: 'studio',
+    tag: '02  —  CUSTOM FIT',
+    title: 'Designed for\nYour Fit',
+    description: 'Choose necklines, back cuts, sleeves & piping with live front-and-back previews.',
+    renderAnimation: () => <NeedleThreadAnimation />,
   },
   {
     id: 'track',
-    step: '03',
+    tag: '03  —  LIVE TRACKING',
     title: 'Tracked Until\nDelivery',
-    subtitle: 'Pay online or at our boutique and follow every stitching stage live.',
-    image: require('../../../assets/carousel/track_order.jpg'),
-    contentPosition: { left: '61%', top: '50%' },
+    description: 'Pay online or at our boutique and follow every stitching stage right to your door.',
+    renderAnimation: () => <GiftParcelAnimation />,
   },
 ];
+
+// Indicator dimensions for smooth native-driver sliding pill
+const DOT_SIZE = 7;
+const DOT_GAP = 10;
+const PILL_WIDTH = 28;
+const TRACK_WIDTH = DOT_SIZE * (INTRO_SLIDES.length - 1) + PILL_WIDTH + DOT_GAP * (INTRO_SLIDES.length - 1);
 
 type Props = NativeStackScreenProps<any, 'Onboarding'>;
 
 export const OnboardingScreen: React.FC<Props> = ({ navigation }) => {
+  const { colors: COLORS, isDark } = useTheme();
+  const styles = useMemo(() => makeStyles(COLORS), [COLORS]);
+
   const { markOnboardingSeen } = useAuth();
   const listRef = useRef<any>(null);
   const scrollX = useRef(new Animated.Value(0)).current;
-  const mountFade = useRef(new Animated.Value(0)).current;
-  const copyRise = useRef(new Animated.Value(16)).current;
-  const ctaFade = useRef(new Animated.Value(0)).current;
-  const kenBurns = useRef(new Animated.Value(0)).current;
+  const enterFade = useRef(new Animated.Value(0)).current;
+  const enterRise = useRef(new Animated.Value(12)).current;
+  const ctaFade = useRef(new Animated.Value(1)).current;
   const [activeIndex, setActiveIndex] = useState(0);
 
   const isLast = activeIndex === INTRO_SLIDES.length - 1;
 
-  // Initial subtle entrance
   useEffect(() => {
     Animated.parallel([
-      Animated.timing(mountFade, {
+      Animated.timing(enterFade, {
         toValue: 1,
-        duration: 480,
+        duration: 420,
         easing: Easing.out(Easing.cubic),
         useNativeDriver: true,
       }),
-      Animated.timing(copyRise, {
+      Animated.timing(enterRise, {
         toValue: 0,
-        duration: 520,
+        duration: 460,
         easing: Easing.out(Easing.cubic),
         useNativeDriver: true,
       }),
     ]).start();
-  }, [mountFade, copyRise]);
+  }, [enterFade, enterRise]);
 
-  // Gentle breathing Ken Burns motion on hero photos
-  useEffect(() => {
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(kenBurns, {
-          toValue: 1,
-          duration: 7500,
-          easing: Easing.inOut(Easing.sin),
-          useNativeDriver: true,
-        }),
-        Animated.timing(kenBurns, {
-          toValue: 0,
-          duration: 7500,
-          easing: Easing.inOut(Easing.sin),
-          useNativeDriver: true,
-        }),
-      ])
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [kenBurns]);
-
-  // Smooth fade when switching to final Sign In / Create Account row
   useEffect(() => {
     ctaFade.setValue(0);
     Animated.timing(ctaFade, {
       toValue: 1,
-      duration: 280,
+      duration: 240,
       easing: Easing.out(Easing.cubic),
       useNativeDriver: true,
     }).start();
@@ -148,142 +130,36 @@ export const OnboardingScreen: React.FC<Props> = ({ navigation }) => {
     setActiveIndex(nextIdx);
   };
 
-  const segmentWidth = PROGRESS_TRACK_WIDTH / INTRO_SLIDES.length;
+  // Smooth native-driver dot pill shift
   const maxScroll = Math.max(1, (INTRO_SLIDES.length - 1) * SCREEN_WIDTH);
-  const progressTranslateX = scrollX.interpolate({
+  const pillTranslateX = scrollX.interpolate({
     inputRange: [0, maxScroll],
-    outputRange: [0, PROGRESS_TRACK_WIDTH - segmentWidth],
+    outputRange: [0, TRACK_WIDTH - PILL_WIDTH],
     extrapolate: 'clamp',
   });
 
-  const gentleZoom = kenBurns.interpolate({
-    inputRange: [0, 1],
-    outputRange: [1, 1.055],
-  });
-
   return (
-    <View style={styles.root}>
-      <StatusBar style="light" />
+    <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
+      <StatusBar style={isDark ? 'light' : 'dark'} />
 
-      {/* Full-Screen Magazine Photo Slides */}
-      <Animated.FlatList
-        ref={listRef}
-        data={INTRO_SLIDES}
-        keyExtractor={(item: IntroSlide) => item.id}
-        horizontal
-        pagingEnabled
-        bounces={false}
-        showsHorizontalScrollIndicator={false}
-        scrollEventThrottle={16}
-        onScroll={Animated.event(
-          [{ nativeEvent: { contentOffset: { x: scrollX } } }],
-          { useNativeDriver: true }
-        )}
-        onMomentumScrollEnd={handleMomentumEnd}
-        getItemLayout={(_: any, index: number) => ({
-          length: SCREEN_WIDTH,
-          offset: SCREEN_WIDTH * index,
-          index,
-        })}
-        renderItem={({ item, index }: { item: IntroSlide; index: number }) => {
-          const inputRange = [
-            (index - 1) * SCREEN_WIDTH,
-            index * SCREEN_WIDTH,
-            (index + 1) * SCREEN_WIDTH,
-          ];
-          const parallaxX = scrollX.interpolate({
-            inputRange,
-            outputRange: [-22, 0, 22],
-            extrapolate: 'clamp',
-          });
-          const textOpacity = scrollX.interpolate({
-            inputRange,
-            outputRange: [0, 1, 0],
-            extrapolate: 'clamp',
-          });
-          const textShiftY = scrollX.interpolate({
-            inputRange,
-            outputRange: [18, 0, 18],
-            extrapolate: 'clamp',
-          });
-
-          return (
-            <View style={styles.slide}>
-              {/* Edge-to-edge bleed photo with parallax + subtle zoom */}
-              <Animated.View
-                style={[
-                  styles.photoLayer,
-                  {
-                    transform: [
-                      { translateX: parallaxX },
-                      { scale: gentleZoom },
-                    ],
-                  },
-                ]}
-              >
-                <Image
-                  source={item.image}
-                  style={styles.photo}
-                  contentFit="cover"
-                  contentPosition={item.contentPosition}
-                  priority="high"
-                  transition={200}
-                />
-              </Animated.View>
-
-              {/* Editorial vignette: radiant center photo, crisp dark top & bottom */}
-              <LinearGradient
-                colors={[
-                  'rgba(12,10,9,0.42)',
-                  'rgba(12,10,9,0.0)',
-                  'rgba(12,10,9,0.18)',
-                  'rgba(12,10,9,0.88)',
-                ]}
-                locations={[0, 0.24, 0.54, 1]}
-                style={StyleSheet.absoluteFill}
-              />
-
-              {/* Floating Editorial Text above footer */}
-              <Animated.View
-                pointerEvents="none"
-                style={[
-                  styles.copyOverlay,
-                  {
-                    opacity: textOpacity,
-                    transform: [{ translateY: textShiftY }],
-                  },
-                ]}
-              >
-                <Animated.View
-                  style={{
-                    opacity: mountFade,
-                    transform: [{ translateY: copyRise }],
-                  }}
-                >
-                  <Text style={styles.stepLabel}>
-                    {item.step}  /  0{INTRO_SLIDES.length}
-                  </Text>
-                  <Text style={styles.title}>{item.title}</Text>
-                  <Text style={styles.subtitle}>{item.subtitle}</Text>
-                </Animated.View>
-              </Animated.View>
-            </View>
-          );
+      <Animated.View
+        style={{
+          flex: 1,
+          opacity: enterFade,
+          transform: [{ translateY: enterRise }],
         }}
-      />
-
-      {/* Minimal Floating Top Bar */}
-      <SafeAreaView style={styles.topBarSafe} edges={['top']} pointerEvents="box-none">
-        <Animated.View style={[styles.topBar, { opacity: mountFade }]}>
+      >
+        {/* Minimal Luxury Header */}
+        <View style={styles.header}>
           <View style={styles.brandRow}>
-            <View style={styles.logoCircle}>
+            <View style={styles.logoFrame}>
               <Image
                 source={require('../../../assets/splash-icon.png')}
-                style={styles.logoImage}
+                style={styles.logoImg}
                 contentFit="cover"
               />
             </View>
-            <Text style={styles.brandWordmark}>AMMAJI FASHIONS</Text>
+            <Text style={styles.brandText}>AMMAJI FASHIONS</Text>
           </View>
 
           {!isLast ? (
@@ -295,208 +171,255 @@ export const OnboardingScreen: React.FC<Props> = ({ navigation }) => {
               <Text style={styles.skipText}>Skip</Text>
             </TouchableOpacity>
           ) : null}
-        </Animated.View>
-      </SafeAreaView>
+        </View>
 
-      {/* Floating Bottom Progress & Pill Actions */}
-      <SafeAreaView style={styles.bottomSafe} edges={['bottom']} pointerEvents="box-none">
-        <Animated.View style={[styles.bottomBar, { opacity: mountFade }]}>
-          <View style={styles.progressTrack}>
+        {/* Animated Vector Scenes */}
+        <Animated.FlatList
+          ref={listRef}
+          data={INTRO_SLIDES}
+          keyExtractor={(item: IntroSlide) => item.id}
+          horizontal
+          pagingEnabled
+          bounces={false}
+          showsHorizontalScrollIndicator={false}
+          scrollEventThrottle={16}
+          onScroll={Animated.event(
+            [{ nativeEvent: { contentOffset: { x: scrollX } } }],
+            { useNativeDriver: true }
+          )}
+          onMomentumScrollEnd={handleMomentumEnd}
+          getItemLayout={(_: any, index: number) => ({
+            length: SCREEN_WIDTH,
+            offset: SCREEN_WIDTH * index,
+            index,
+          })}
+          renderItem={({ item, index }: { item: IntroSlide; index: number }) => {
+            const inputRange = [
+              (index - 1) * SCREEN_WIDTH,
+              index * SCREEN_WIDTH,
+              (index + 1) * SCREEN_WIDTH,
+            ];
+            const artScale = scrollX.interpolate({
+              inputRange,
+              outputRange: [0.88, 1, 0.88],
+              extrapolate: 'clamp',
+            });
+            const artOpacity = scrollX.interpolate({
+              inputRange,
+              outputRange: [0.25, 1, 0.25],
+              extrapolate: 'clamp',
+            });
+            const copyLift = scrollX.interpolate({
+              inputRange,
+              outputRange: [18, 0, 18],
+              extrapolate: 'clamp',
+            });
+            const copyOpacity = scrollX.interpolate({
+              inputRange,
+              outputRange: [0, 1, 0],
+              extrapolate: 'clamp',
+            });
+
+            return (
+              <View style={styles.slide}>
+                <Animated.View
+                  style={[
+                    styles.artContainer,
+                    {
+                      opacity: artOpacity,
+                      transform: [{ scale: artScale }],
+                    },
+                  ]}
+                >
+                  {item.renderAnimation()}
+                </Animated.View>
+
+                <Animated.View
+                  style={[
+                    styles.copyBlock,
+                    {
+                      opacity: copyOpacity,
+                      transform: [{ translateY: copyLift }],
+                    },
+                  ]}
+                >
+                  <Text style={styles.tag}>{item.tag}</Text>
+                  <Text style={styles.title}>{item.title}</Text>
+                  <Text style={styles.desc}>{item.description}</Text>
+                </Animated.View>
+              </View>
+            );
+          }}
+        />
+
+        {/* Sleek Footer Controls */}
+        <View style={styles.footer}>
+          {/* Smooth native-driver sliding indicator */}
+          <View style={styles.indicatorTrack}>
+            <View style={styles.indicatorDots}>
+              {INTRO_SLIDES.map((s) => (
+                <View key={s.id} style={styles.inactiveDot} />
+              ))}
+            </View>
             <Animated.View
               style={[
-                styles.progressThumb,
-                {
-                  width: segmentWidth,
-                  transform: [{ translateX: progressTranslateX }],
-                },
+                styles.activePill,
+                { transform: [{ translateX: pillTranslateX }] },
               ]}
             />
           </View>
 
-          <Animated.View style={{ opacity: ctaFade }}>
+          <Animated.View style={{ opacity: ctaFade, width: '100%' }}>
             {isLast ? (
               <View style={styles.finalRow}>
-                <TouchableOpacity
-                  activeOpacity={0.88}
+                <PrimaryButton
+                  title="Sign In"
                   onPress={() => goToAuth('Login')}
-                  style={[styles.primaryPill, { flex: 1 }]}
-                >
-                  <Text style={styles.primaryPillText}>Sign In</Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  activeOpacity={0.82}
+                  size="lg"
+                  style={{ flex: 1 }}
+                />
+                <PrimaryButton
+                  title="Create Account"
+                  variant="outline"
                   onPress={() => goToAuth('Register')}
-                  style={[styles.glassPill, { flex: 1 }]}
-                >
-                  <Text style={styles.glassPillText}>Create Account</Text>
-                </TouchableOpacity>
+                  size="lg"
+                  style={{ flex: 1 }}
+                />
               </View>
             ) : (
-              <TouchableOpacity
-                activeOpacity={0.9}
+              <PrimaryButton
+                title="Next"
+                iconRight="arrow-forward"
                 onPress={handleNext}
-                style={styles.primaryPill}
-              >
-                <Text style={styles.primaryPillText}>Next</Text>
-                <Ionicons name="arrow-forward" size={18} color="#1A1A1A" />
-              </TouchableOpacity>
+                size="lg"
+                fullWidth
+              />
             )}
           </Animated.View>
-        </Animated.View>
-      </SafeAreaView>
-    </View>
+        </View>
+      </Animated.View>
+    </SafeAreaView>
   );
 };
 
-const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-    backgroundColor: '#12100E',
-  },
-  slide: {
-    width: SCREEN_WIDTH,
-    height: '100%',
-    overflow: 'hidden',
-    backgroundColor: '#12100E',
-  },
-  photoLayer: {
-    position: 'absolute',
-    top: 0,
-    bottom: 0,
-    left: -PARALLAX_BLEED,
-    width: SCREEN_WIDTH + PARALLAX_BLEED * 2,
-  },
-  photo: {
-    width: '100%',
-    height: '100%',
-  },
-  topBarSafe: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-  },
-  topBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: SPACING.xl,
-    paddingTop: 12,
-    paddingBottom: 10,
-  },
-  brandRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-  },
-  logoCircle: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    overflow: 'hidden',
-    backgroundColor: '#FFFFFF',
-  },
-  logoImage: {
-    width: '100%',
-    height: '100%',
-  },
-  brandWordmark: {
-    fontFamily: FONTS.sansSemiBold,
-    fontSize: 11.5,
-    color: '#FFFFFF',
-    letterSpacing: 2,
-  },
-  skipText: {
-    fontFamily: FONTS.sansMedium,
-    fontSize: 14,
-    color: 'rgba(255,255,255,0.9)',
-    letterSpacing: 0.2,
-  },
-  copyOverlay: {
-    position: 'absolute',
-    left: SPACING.xl,
-    right: SPACING.xl,
-    bottom: 138,
-  },
-  stepLabel: {
-    fontFamily: FONTS.sansMedium,
-    fontSize: 11,
-    color: 'rgba(255,255,255,0.72)',
-    letterSpacing: 2.2,
-    marginBottom: 10,
-  },
-  title: {
-    fontFamily: FONTS.sansBold,
-    fontSize: 34,
-    lineHeight: 40,
-    color: '#FFFFFF',
-    letterSpacing: -0.4,
-  },
-  subtitle: {
-    fontFamily: FONTS.sans,
-    fontSize: 14.5,
-    lineHeight: 22,
-    color: 'rgba(255,255,255,0.84)',
-    marginTop: 10,
-    maxWidth: 320,
-  },
-  bottomSafe: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-  },
-  bottomBar: {
-    paddingHorizontal: SPACING.xl,
-    paddingBottom: 20,
-    paddingTop: 8,
-    gap: 18,
-  },
-  progressTrack: {
-    width: PROGRESS_TRACK_WIDTH,
-    height: 2,
-    borderRadius: 1,
-    backgroundColor: 'rgba(255,255,255,0.28)',
-    overflow: 'hidden',
-  },
-  progressThumb: {
-    height: '100%',
-    borderRadius: 1,
-    backgroundColor: '#FFFFFF',
-  },
-  finalRow: {
-    flexDirection: 'row',
-    gap: 10,
-  },
-  primaryPill: {
-    height: 52,
-    borderRadius: RADIUS.pill,
-    backgroundColor: '#FFFFFF',
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-  },
-  primaryPillText: {
-    fontFamily: FONTS.sansSemiBold,
-    fontSize: 15,
-    color: '#1A1A1A',
-    letterSpacing: 0.2,
-  },
-  glassPill: {
-    height: 52,
-    borderRadius: RADIUS.pill,
-    backgroundColor: 'rgba(255,255,255,0.14)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.52)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  glassPillText: {
-    fontFamily: FONTS.sansSemiBold,
-    fontSize: 15,
-    color: '#FFFFFF',
-    letterSpacing: 0.2,
-  },
-});
+const makeStyles = (COLORS: ThemeColors) =>
+  StyleSheet.create({
+    root: {
+      flex: 1,
+      backgroundColor: COLORS.background,
+    },
+    header: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingHorizontal: SPACING.xl,
+      paddingTop: 12,
+      paddingBottom: 6,
+    },
+    brandRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 9,
+    },
+    logoFrame: {
+      width: 28,
+      height: 28,
+      borderRadius: 14,
+      overflow: 'hidden',
+      backgroundColor: '#FFFFFF',
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: COLORS.border,
+    },
+    logoImg: {
+      width: '100%',
+      height: '100%',
+    },
+    brandText: {
+      fontFamily: FONTS.sansSemiBold,
+      fontSize: 11.5,
+      color: COLORS.text,
+      letterSpacing: 1.9,
+    },
+    skipText: {
+      fontFamily: FONTS.sansMedium,
+      fontSize: 14,
+      color: COLORS.textMuted,
+    },
+    slide: {
+      width: SCREEN_WIDTH,
+      flex: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+      paddingHorizontal: SPACING.xxl,
+    },
+    artContainer: {
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginBottom: 28,
+    },
+    copyBlock: {
+      alignItems: 'center',
+      paddingHorizontal: 8,
+    },
+    tag: {
+      fontFamily: FONTS.sansSemiBold,
+      fontSize: 11,
+      color: COLORS.secondaryDark,
+      letterSpacing: 2.2,
+      marginBottom: 12,
+    },
+    title: {
+      fontFamily: FONTS.sansBold,
+      fontSize: 30,
+      lineHeight: 37,
+      color: COLORS.text,
+      textAlign: 'center',
+      letterSpacing: -0.4,
+    },
+    desc: {
+      fontFamily: FONTS.sans,
+      fontSize: 14.5,
+      lineHeight: 22,
+      color: COLORS.textMuted,
+      textAlign: 'center',
+      marginTop: 12,
+      maxWidth: 300,
+    },
+    footer: {
+      alignItems: 'center',
+      paddingHorizontal: SPACING.xl,
+      paddingTop: 10,
+      paddingBottom: 24,
+      gap: 24,
+    },
+    indicatorTrack: {
+      width: TRACK_WIDTH,
+      height: DOT_SIZE,
+      justifyContent: 'center',
+    },
+    indicatorDots: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingHorizontal: (PILL_WIDTH - DOT_SIZE) / 2,
+    },
+    inactiveDot: {
+      width: DOT_SIZE,
+      height: DOT_SIZE,
+      borderRadius: RADIUS.pill,
+      backgroundColor: COLORS.border,
+    },
+    activePill: {
+      position: 'absolute',
+      left: 0,
+      width: PILL_WIDTH,
+      height: DOT_SIZE,
+      borderRadius: RADIUS.pill,
+      backgroundColor: COLORS.primary,
+    },
+    finalRow: {
+      flexDirection: 'row',
+      gap: 10,
+      width: '100%',
+    },
+  });
