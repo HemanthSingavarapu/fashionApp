@@ -1,91 +1,91 @@
 export const LIGHT_COLORS = {
-  // Heritage Indian couture palette — deep wine, silk ivory & antique brass
-  primary: '#6E1D33', // Deep Sindoor Wine
-  primaryLight: '#944157', // Muted Rose Wine
-  primaryDark: '#4F1324', // Deep Oxblood
-  primaryFill: '#6E1D33', // Solid button/chip fill with crisp white text
-  primarySoft: '#F5ECEE', // Whisper Wine Tint
+  // Serene Boutique Palette — deep eucalyptus sage, warm linen ivory & soft sand
+  primary: '#2F5D50', // Calm Deep Sage
+  primaryLight: '#528274', // Muted Eucalyptus
+  primaryDark: '#1F4037', // Deep Forest Slate
+  primaryFill: '#2F5D50', // Solid button/chip fill with crisp white text
+  primarySoft: '#EAF1EE', // Whisper Sage Tint
 
-  secondary: '#B5924C', // Antique Zari Brass
-  secondaryLight: '#E6D4AE', // Pale Brass
-  secondaryBorder: '#E6D4AE', // Subtle Brass Card Border
-  secondaryDark: '#84652A', // Deep Antique Gold (high contrast on light)
-  secondarySoft: '#F6F1E6', // Parchment Gold Tint
+  secondary: '#B08E62', // Soft Warm Sand
+  secondaryLight: '#E4D5BF', // Pale Champagne Linen
+  secondaryBorder: '#DDD2C3', // Soft Sand Card Border
+  secondaryDark: '#7A5E3A', // Warm Walnut Bronze (high contrast on light)
+  secondarySoft: '#F5F1EA', // Soft Cream Tint
 
-  background: '#FAF7F2', // Unbleached Silk Ivory
+  background: '#F7F5F0', // Soft Warm Linen Ivory
   surface: '#FFFFFF', // Crisp Paper White
-  surfaceElevated: '#F2ECE4', // Warm Stone Linen
-  surfaceWarm: '#F6F2EC', // Subtle Alabaster Fill
+  surfaceElevated: '#EFECE5', // Gentle Stone Linen
+  surfaceWarm: '#F2EFE9', // Subtle Alabaster Input Fill
 
-  text: '#1F1918', // Deep Espresso Ink
-  textMuted: '#665B57', // Warm Umber Gray
-  textLight: '#9A8E89', // Muted Stone
+  text: '#1E2421', // Soft Charcoal Ink
+  textMuted: '#5E6862', // Muted Sage Gray
+  textLight: '#8D9690', // Mist Gray
   textInverse: '#FFFFFF',
 
-  border: '#E5DDD4', // Hairline Sand
-  borderLight: '#EEE8E0', // Subtle Divider
+  border: '#E2DFD8', // Hairline Warm Stone
+  borderLight: '#ECE9E2', // Subtle Divider
 
-  success: '#256F4B', // Forest Emerald
-  successFill: '#256F4B',
-  successSoft: '#ECF5F0',
-  warning: '#9A6316', // Burnished Amber
-  warningSoft: '#FBF4E7',
-  error: '#A63434', // Muted Vermilion
-  errorFill: '#A63434',
-  errorBorder: '#E5C5C5',
-  errorSoft: '#FBEFEF',
-  info: '#2E5E8E', // Slate Indigo
-  infoSoft: '#EDF3F9',
+  success: '#2E7D5B', // Calm Forest Green
+  successFill: '#2E7D5B',
+  successSoft: '#EBF4F0',
+  warning: '#9A6B25', // Soft Warm Amber
+  warningSoft: '#FBF5E9',
+  error: '#A84444', // Soft Terracotta Red
+  errorFill: '#A84444',
+  errorBorder: '#E4CECE',
+  errorSoft: '#F9EFEF',
+  info: '#35668C', // Calm Slate Blue
+  infoSoft: '#EDF3F8',
 
-  whatsapp: '#1E8A4C',
-  whatsappDark: '#166F3B',
+  whatsapp: '#228B4E',
+  whatsappDark: '#1A6F3E',
 
-  overlay: 'rgba(26, 18, 17, 0.45)',
+  overlay: 'rgba(20, 26, 23, 0.42)',
 } as const;
 
 export const DARK_COLORS: { [K in keyof typeof LIGHT_COLORS]: string } = {
-  // Atelier Midnight Couture — warm obsidian, velvet espresso, antique gold & rose wine
-  primary: '#C96882', // Luminous Rose Wine (high contrast on dark)
-  primaryLight: '#DE8EA3', // Soft Petal Rose
-  primaryDark: '#4F1324', // Deep Oxblood (featured cards keep heritage depth)
-  primaryFill: '#9E334E', // Rich Sindoor Wine fill (6.9:1 contrast with white text)
-  primarySoft: '#2E1B21', // Deep Velvet Rose Tint
+  // Serene Slate Forest Dark — calm pine charcoal, soft sea-sage & warm sand
+  primary: '#7CB8A6', // Soft Sea-Sage (high contrast on dark)
+  primaryLight: '#A3CFC2', // Mist Sage
+  primaryDark: '#203B34', // Calm Deep Forest Card
+  primaryFill: '#366B5C', // Rich Calm Sage fill (6.1:1 contrast with white text)
+  primarySoft: '#1D2E29', // Muted Pine Tint
 
-  secondary: '#D4B46A', // Warm Antique Gold
-  secondaryLight: '#EBD59E', // Pale Champagne Gold
-  secondaryBorder: '#4A3C26', // Muted Antique Gold Card Border
-  secondaryDark: '#E0BE73', // Crisp Gold Text on dark
-  secondarySoft: '#2C2418', // Burnished Dark Gold Tint
+  secondary: '#CBB086', // Soft Warm Champagne
+  secondaryLight: '#E8D9C1', // Pale Linen Gold
+  secondaryBorder: '#3D372E', // Muted Sand Border
+  secondaryDark: '#D8BF98', // Crisp Sand Text on dark
+  secondarySoft: '#29251F', // Soft Warm Dark Tint
 
-  background: '#130E0F', // Warm Obsidian Espresso
-  surface: '#1C1516', // Velvet Charcoal Card
-  surfaceElevated: '#271E20', // Elevated Stone Plum
-  surfaceWarm: '#221A1C', // Subtle Input Fill
+  background: '#111514', // Calm Deep Slate-Charcoal
+  surface: '#191F1D', // Soft Pine Charcoal Card
+  surfaceElevated: '#222A28', // Elevated Mist Slate
+  surfaceWarm: '#1E2624', // Subtle Input Fill
 
-  text: '#F4EDE5', // Warm Silk Ivory Ink
-  textMuted: '#B7A9A2', // Warm Taupe
-  textLight: '#877872', // Muted Stone
+  text: '#EEF2F0', // Soft Warm Off-White
+  textMuted: '#A4B0AA', // Calm Silver-Sage
+  textLight: '#76837D', // Muted Slate
   textInverse: '#FFFFFF',
 
-  border: '#35292C', // Hairline Velvet Border
-  borderLight: '#2B2022', // Subtle Divider
+  border: '#2B3532', // Delicate Hairline Border
+  borderLight: '#242C2A', // Subtle Divider
 
-  success: '#56B881', // Luminous Sage Emerald
-  successFill: '#27764A', // Deep Emerald fill (5.5:1 contrast with white text)
-  successSoft: '#162920',
-  warning: '#E0A44D', // Warm Honey Gold
-  warningSoft: '#2C2214',
-  error: '#E06C6C', // Soft Coral Vermilion
-  errorFill: '#B83D3D', // Deep Vermilion fill (5.5:1 contrast with white text)
-  errorBorder: '#5C3131', // Muted Velvet Red Border
-  errorSoft: '#2E1A1A',
-  info: '#6CA6DC', // Soft Slate Sky
-  infoSoft: '#172330',
+  success: '#63BA93', // Calm Luminous Mint-Sage
+  successFill: '#2E7656', // Deep Calm Green fill (5.4:1 contrast with white text)
+  successSoft: '#172922',
+  warning: '#DBAC63', // Soft Honey Sand
+  warningSoft: '#2B2418',
+  error: '#DD7B7B', // Soft Muted Coral
+  errorFill: '#A84848', // Calm Terracotta fill (5.3:1 contrast with white text)
+  errorBorder: '#503232', // Muted Rose-Slate Border
+  errorSoft: '#2B1D1D',
+  info: '#78ADDA', // Soft Slate Sky
+  infoSoft: '#18242F',
 
-  whatsapp: '#2BB664',
-  whatsappDark: '#1F9550',
+  whatsapp: '#2EA861',
+  whatsappDark: '#238A4E',
 
-  overlay: 'rgba(6, 4, 4, 0.68)',
+  overlay: 'rgba(8, 12, 10, 0.65)',
 };
 
 export type ThemeColors = { [K in keyof typeof LIGHT_COLORS]: string };

@@ -22,7 +22,7 @@ export function initNotifications() {
         name: 'Order Updates',
         importance: Notifications.AndroidImportance.DEFAULT,
         vibrationPattern: [0, 180, 100, 180],
-        lightColor: '#6E1D33',
+        lightColor: '#2F5D50',
       }).catch(() => {});
     }
   } catch {

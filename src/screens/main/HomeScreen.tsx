@@ -46,7 +46,7 @@ const MiniBlouseSilhouette: React.FC = () => (
     />
     <Path
       d="M 155 112 C 172 138, 185 162, 200 172 C 215 162, 228 138, 245 112"
-      fill="#4F1324"
+      fill="#1F4037"
       stroke="#E6D4AE"
       strokeWidth={3}
     />
@@ -247,26 +247,26 @@ export const HomeScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
             label: 'Good evening',
             sub: 'Unwind and browse custom blouse cuts.',
             icon: 'cloudy-night-outline' as const,
-            colors: ['#27171C', '#3B1E28'] as const,
-            titleColor: '#FAF7F2',
-            subColor: 'rgba(250,247,242,0.72)',
+            colors: ['#182622', '#223630'] as const,
+            titleColor: '#EEF2F0',
+            subColor: 'rgba(238,242,240,0.72)',
             eyebrowColor: COLORS.primaryLight,
             iconColor: COLORS.primaryLight,
-            iconBg: 'rgba(201,104,130,0.16)',
-            borderColor: '#4C2833',
+            iconBg: 'rgba(124,184,166,0.16)',
+            borderColor: '#2E4740',
           }
         : {
             eyebrow: 'EVENING EDIT',
             label: 'Good evening',
             sub: 'Unwind and browse custom blouse cuts.',
             icon: 'cloudy-night-outline' as const,
-            colors: ['#F7EEF0', '#E8D4D9'] as const,
-            titleColor: '#1F1918',
-            subColor: '#5E4D51',
+            colors: ['#EDF3F1', '#DCE7E3'] as const,
+            titleColor: '#1E2421',
+            subColor: '#52605A',
             eyebrowColor: COLORS.primary,
             iconColor: COLORS.primary,
-            iconBg: 'rgba(110,29,51,0.1)',
-            borderColor: '#DFC6CC',
+            iconBg: 'rgba(47,93,80,0.1)',
+            borderColor: '#CBDAD5',
           };
     }
     return {
@@ -274,13 +274,13 @@ export const HomeScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
       label: 'Good night',
       sub: 'Save your favorite cuts to revisit anytime.',
       icon: 'moon-outline' as const,
-      colors: ['#24161A', '#3D2229'] as const,
-      titleColor: '#FAF7F2',
-      subColor: 'rgba(250,247,242,0.72)',
+      colors: ['#172421', '#223530'] as const,
+      titleColor: '#EEF2F0',
+      subColor: 'rgba(238,242,240,0.72)',
       eyebrowColor: COLORS.secondaryLight,
       iconColor: COLORS.secondaryLight,
-      iconBg: 'rgba(230,212,174,0.14)',
-      borderColor: '#4A2C34',
+      iconBg: 'rgba(232,217,193,0.14)',
+      borderColor: '#2E453F',
     };
   }, [hour, isDark, COLORS]);
 
