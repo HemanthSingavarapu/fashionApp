@@ -104,7 +104,7 @@ function MainTabs() {
 }
 
 export const AppNavigator: React.FC = () => {
-  const { user, isGuest, loading, pendingAuthRoute, hasSeenOnboarding } = useAuth();
+  const { user, isGuest, loading, pendingAuthRoute } = useAuth();
   const { orderToast, dismissOrderToast } = useStore();
   const { colors, isDark } = useTheme();
   const styles = useMemo(() => makeStyles(colors), [colors]);
@@ -133,7 +133,8 @@ export const AppNavigator: React.FC = () => {
   }
 
   const showApp = Boolean(user || isGuest);
-  const authInitialRoute = pendingAuthRoute || (hasSeenOnboarding ? 'Login' : 'Splash');
+  // Always launch logged-out sessions through Splash → Onboarding unless a specific auth route was requested
+  const authInitialRoute = pendingAuthRoute || 'Splash';
 
   return (
     <NavigationContainer ref={navRef} theme={navTheme}>
