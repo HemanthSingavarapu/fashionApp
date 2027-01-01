@@ -389,7 +389,7 @@ export const CheckoutScreen: React.FC<{ route: any; navigation: any }> = ({
   }, [navigation, step, paymentCompleted, timedOut, promptCancelOnPayment]);
 
   useEffect(() => {
-    if (step !== 'PAYMENT' || paymentCompleted || timedOut) return;
+    if (step !== 'PAYMENT' || paymentCompleted || timedOut || payMethod === 'COUNTER') return;
     const interval = setInterval(() => {
       setTimeLeft((prev) => {
         if (prev <= 1) {
@@ -530,7 +530,7 @@ export const CheckoutScreen: React.FC<{ route: any; navigation: any }> = ({
         1000 + Math.random() * 9000
       )}`;
       setSubmitting(true);
-      const utrRes = await submitUtr(createdOrder.id, counterRef, paymentType);
+      const utrRes = await submitUtr(createdOrder.id, counterRef, 'FULL');
       isCompletingRef.current = true;
       setSubmitting(false);
       if (!utrRes.success) {
@@ -545,7 +545,7 @@ export const CheckoutScreen: React.FC<{ route: any; navigation: any }> = ({
       navigation.replace('OrderSuccess', {
         order: {
           ...createdOrder,
-          paymentType,
+          paymentType: 'FULL',
           paidAmount: 0,
           balanceAmount: totalAmount,
           transactionNumber: counterRef,
@@ -1285,207 +1285,225 @@ export const CheckoutScreen: React.FC<{ route: any; navigation: any }> = ({
 
           {step === 'PAYMENT' ? (
             <View style={{ gap: 14 }}>
-              {/* 1. Payable Amount + Segmented Split + Timer */}
-              <View style={styles.payHeroCard}>
-                <View style={styles.payHeroTop}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.payHeroEyebrow}>AMOUNT TO PAY NOW</Text>
-                    <Text style={styles.payHeroAmount}>{formatINR(payableNow)}</Text>
-                    <Text style={styles.payHeroSub}>
-                      {balanceLater > 0
-                        ? `${formatINR(balanceLater)} balance due on delivery`
-                        : 'Full payment • ₹0 balance due'}
+              {/* Clean 2-Mode Switch: Pay Online vs Pay at Boutique (walk-in only) */}
+              {courierOption === 'BOUTIQUE' ? (
+                <View style={styles.modeSwitchWrap}>
+                  <TouchableOpacity
+                    activeOpacity={0.85}
+                    onPress={() => {
+                      if (payMethod === 'COUNTER') setPayMethod('UPI');
+                    }}
+                    style={[
+                      styles.modeSwitchBtn,
+                      payMethod !== 'COUNTER' && styles.modeSwitchBtnActive,
+                    ]}
+                  >
+                    <Ionicons
+                      name="phone-portrait-outline"
+                      size={15}
+                      color={payMethod !== 'COUNTER' ? '#FFFFFF' : COLORS.textMuted}
+                    />
+                    <Text
+                      style={[
+                        styles.modeSwitchText,
+                        payMethod !== 'COUNTER' && styles.modeSwitchTextActive,
+                      ]}
+                    >
+                      Pay Online
+                    </Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    activeOpacity={0.85}
+                    onPress={() => setPayMethod('COUNTER')}
+                    style={[
+                      styles.modeSwitchBtn,
+                      payMethod === 'COUNTER' && styles.modeSwitchBtnActive,
+                    ]}
+                  >
+                    <Ionicons
+                      name="storefront-outline"
+                      size={15}
+                      color={payMethod === 'COUNTER' ? '#FFFFFF' : COLORS.textMuted}
+                    />
+                    <Text
+                      style={[
+                        styles.modeSwitchText,
+                        payMethod === 'COUNTER' && styles.modeSwitchTextActive,
+                      ]}
+                    >
+                      Pay at Boutique
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              ) : null}
+
+              {payMethod === 'COUNTER' ? (
+                /* Mode B: Pay at Boutique — no timer, no split toggle, zero confusion */
+                <View style={styles.counterCard}>
+                  <View style={styles.counterWalkInPill}>
+                    <Ionicons name="walk-outline" size={12} color={COLORS.warning} />
+                    <Text style={styles.counterWalkInText}>WALK-IN / IN-STORE ONLY</Text>
+                  </View>
+                  <View style={styles.counterIconWrap}>
+                    <Ionicons name="storefront-outline" size={26} color={COLORS.primary} />
+                  </View>
+                  <Text style={styles.counterAmount}>{formatINR(totalAmount)}</Text>
+                  <Text style={styles.counterTitle}>Due at Boutique Counter</Text>
+                  <Text style={styles.counterSub}>
+                    No online payment needed today. Pay by cash or UPI when you drop off your saree cloth at our atelier.
+                  </Text>
+                  <View style={styles.counterHoldBanner}>
+                    <Ionicons name="time-outline" size={15} color={COLORS.warning} />
+                    <Text style={styles.counterHoldText}>
+                      48-hour hold: Visit our counter within 48 hours to confirm your tailoring slot.
                     </Text>
                   </View>
-                  <View
-                    style={[
-                      styles.timerPill,
-                      timeLeft < 120 && styles.timerPillUrgent,
-                    ]}
-                  >
-                    <Ionicons
-                      name="time-outline"
-                      size={13}
-                      color={timeLeft < 120 ? COLORS.error : COLORS.warning}
-                    />
-                    <Text
-                      style={[
-                        styles.timerText,
-                        timeLeft < 120 && { color: COLORS.error },
-                      ]}
-                    >
-                      {formatTimer(timeLeft)}
+                  <View style={styles.counterAddrPill}>
+                    <Ionicons name="location-outline" size={14} color={COLORS.secondaryDark} />
+                    <Text style={styles.counterAddrText} numberOfLines={2}>
+                      {APP_CONFIG.address}
                     </Text>
                   </View>
                 </View>
-
-                <View style={styles.splitToggle}>
-                  <TouchableOpacity
-                    activeOpacity={0.85}
-                    onPress={() => {
-                                        setPaymentType('ADVANCE_20');
-                    }}
-                    style={[
-                      styles.splitOption,
-                      paymentType === 'ADVANCE_20' && styles.splitOptionActive,
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        styles.splitOptionText,
-                        paymentType === 'ADVANCE_20' && styles.splitOptionTextActive,
-                      ]}
-                    >
-                      20% Advance ({formatINR(Math.round(totalAmount * 0.2))})
-                    </Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    activeOpacity={0.85}
-                    onPress={() => {
-                                        setPaymentType('FULL');
-                    }}
-                    style={[
-                      styles.splitOption,
-                      paymentType === 'FULL' && styles.splitOptionActive,
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        styles.splitOptionText,
-                        paymentType === 'FULL' && styles.splitOptionTextActive,
-                      ]}
-                    >
-                      Full ({formatINR(totalAmount)})
-                    </Text>
-                  </TouchableOpacity>
-                </View>
-
-                <View style={styles.timerTrack}>
-                  <View
-                    style={[
-                      styles.timerFill,
-                      {
-                        width: `${Math.max(
-                          0,
-                          Math.min(100, (timeLeft / APP_CONFIG.paymentTimeoutSeconds) * 100)
-                        )}%`,
-                        backgroundColor: timeLeft < 120 ? COLORS.error : COLORS.primary,
-                      },
-                    ]}
-                  />
-                </View>
-              </View>
-
-              {/* 2. Clean Payment Method Card (UPI | Card segmented) */}
-              <View style={styles.methodsCard}>
-                <View style={styles.methodTabs}>
-                  <TouchableOpacity
-                    activeOpacity={0.85}
-                    onPress={() => {
-                                        setPayMethod('UPI');
-                    }}
-                    style={[
-                      styles.methodTab,
-                      payMethod === 'UPI' && styles.methodTabActive,
-                    ]}
-                  >
-                    <Ionicons
-                      name="flash-outline"
-                      size={15}
-                      color={payMethod === 'UPI' ? '#FFFFFF' : COLORS.textMuted}
-                    />
-                    <Text
-                      style={[
-                        styles.methodTabText,
-                        payMethod === 'UPI' && styles.methodTabTextActive,
-                      ]}
-                    >
-                      UPI
-                    </Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    activeOpacity={0.85}
-                    onPress={() => {
-                      setPayMethod('CARD');
-                    }}
-                    style={[
-                      styles.methodTab,
-                      payMethod === 'CARD' && styles.methodTabActive,
-                    ]}
-                  >
-                    <Ionicons
-                      name="card-outline"
-                      size={15}
-                      color={payMethod === 'CARD' ? '#FFFFFF' : COLORS.textMuted}
-                    />
-                    <Text
-                      style={[
-                        styles.methodTabText,
-                        payMethod === 'CARD' && styles.methodTabTextActive,
-                      ]}
-                    >
-                      Card
-                    </Text>
-                  </TouchableOpacity>
-                  {courierOption === 'BOUTIQUE' ? (
-                    <TouchableOpacity
-                      activeOpacity={0.85}
-                      onPress={() => {
-                        setPayMethod('COUNTER');
-                      }}
-                      style={[
-                        styles.methodTab,
-                        payMethod === 'COUNTER' && styles.methodTabActive,
-                      ]}
-                    >
-                      <Ionicons
-                        name="storefront-outline"
-                        size={15}
-                        color={payMethod === 'COUNTER' ? '#FFFFFF' : COLORS.textMuted}
-                      />
-                      <Text
+              ) : (
+                <>
+                  {/* Mode A: Pay Online — Timer + 20% / Full Split + UPI / Card */}
+                  <View style={styles.payHeroCard}>
+                    <View style={styles.payHeroTop}>
+                      <View style={{ flex: 1 }}>
+                        <Text style={styles.payHeroEyebrow}>AMOUNT TO PAY NOW</Text>
+                        <Text style={styles.payHeroAmount}>{formatINR(payableNow)}</Text>
+                        <Text style={styles.payHeroSub}>
+                          {balanceLater > 0
+                            ? `${formatINR(balanceLater)} balance due on delivery`
+                            : 'Full payment • ₹0 balance due'}
+                        </Text>
+                      </View>
+                      <View
                         style={[
-                          styles.methodTabText,
-                          payMethod === 'COUNTER' && styles.methodTabTextActive,
+                          styles.timerPill,
+                          timeLeft < 120 && styles.timerPillUrgent,
                         ]}
                       >
-                        Counter
-                      </Text>
-                    </TouchableOpacity>
-                  ) : null}
-                </View>
+                        <Ionicons
+                          name="time-outline"
+                          size={13}
+                          color={timeLeft < 120 ? COLORS.error : COLORS.warning}
+                        />
+                        <Text
+                          style={[
+                            styles.timerText,
+                            timeLeft < 120 && { color: COLORS.error },
+                          ]}
+                        >
+                          {formatTimer(timeLeft)}
+                        </Text>
+                      </View>
+                    </View>
 
-                {payMethod === 'COUNTER' ? (
-                  <View style={styles.counterBody}>
-                    <View style={styles.counterWalkInPill}>
-                      <Ionicons name="walk-outline" size={12} color={COLORS.warning} />
-                      <Text style={styles.counterWalkInText}>WALK-IN / IN-STORE ONLY</Text>
+                    <View style={styles.splitToggle}>
+                      <TouchableOpacity
+                        activeOpacity={0.85}
+                        onPress={() => setPaymentType('ADVANCE_20')}
+                        style={[
+                          styles.splitOption,
+                          paymentType === 'ADVANCE_20' && styles.splitOptionActive,
+                        ]}
+                      >
+                        <Text
+                          style={[
+                            styles.splitOptionText,
+                            paymentType === 'ADVANCE_20' && styles.splitOptionTextActive,
+                          ]}
+                        >
+                          20% Advance ({formatINR(Math.round(totalAmount * 0.2))})
+                        </Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        activeOpacity={0.85}
+                        onPress={() => setPaymentType('FULL')}
+                        style={[
+                          styles.splitOption,
+                          paymentType === 'FULL' && styles.splitOptionActive,
+                        ]}
+                      >
+                        <Text
+                          style={[
+                            styles.splitOptionText,
+                            paymentType === 'FULL' && styles.splitOptionTextActive,
+                          ]}
+                        >
+                          Full ({formatINR(totalAmount)})
+                        </Text>
+                      </TouchableOpacity>
                     </View>
-                    <View style={styles.counterIconWrap}>
-                      <Ionicons name="storefront-outline" size={24} color={COLORS.primary} />
-                    </View>
-                    <Text style={styles.counterTitle}>Cash at Boutique Counter</Text>
-                    <Text style={styles.counterSub}>
-                      Reserve your order now with zero online payment. Pay{' '}
-                      <Text style={{ fontFamily: FONTS.sansSemiBold, color: COLORS.text }}>
-                        {formatINR(payableNow)}
-                      </Text>{' '}
-                      by cash or UPI at our counter when you drop off your saree cloth.
-                    </Text>
-                    <View style={styles.counterHoldBanner}>
-                      <Ionicons name="time-outline" size={15} color={COLORS.warning} />
-                      <Text style={styles.counterHoldText}>
-                        48-hour hold: Visit our counter within 48 hours to confirm your tailoring slot.
-                      </Text>
-                    </View>
-                    <View style={styles.counterAddrPill}>
-                      <Ionicons name="location-outline" size={14} color={COLORS.secondaryDark} />
-                      <Text style={styles.counterAddrText} numberOfLines={2}>
-                        {APP_CONFIG.address}
-                      </Text>
+
+                    <View style={styles.timerTrack}>
+                      <View
+                        style={[
+                          styles.timerFill,
+                          {
+                            width: `${Math.max(
+                              0,
+                              Math.min(100, (timeLeft / APP_CONFIG.paymentTimeoutSeconds) * 100)
+                            )}%`,
+                            backgroundColor: timeLeft < 120 ? COLORS.error : COLORS.primary,
+                          },
+                        ]}
+                      />
                     </View>
                   </View>
-                ) : payMethod === 'UPI' ? (
+
+                  {/* Clean Online Method Card (UPI | Card only) */}
+                  <View style={styles.methodsCard}>
+                    <View style={styles.methodTabs}>
+                      <TouchableOpacity
+                        activeOpacity={0.85}
+                        onPress={() => setPayMethod('UPI')}
+                        style={[
+                          styles.methodTab,
+                          payMethod === 'UPI' && styles.methodTabActive,
+                        ]}
+                      >
+                        <Ionicons
+                          name="flash-outline"
+                          size={15}
+                          color={payMethod === 'UPI' ? '#FFFFFF' : COLORS.textMuted}
+                        />
+                        <Text
+                          style={[
+                            styles.methodTabText,
+                            payMethod === 'UPI' && styles.methodTabTextActive,
+                          ]}
+                        >
+                          UPI
+                        </Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        activeOpacity={0.85}
+                        onPress={() => setPayMethod('CARD')}
+                        style={[
+                          styles.methodTab,
+                          payMethod === 'CARD' && styles.methodTabActive,
+                        ]}
+                      >
+                        <Ionicons
+                          name="card-outline"
+                          size={15}
+                          color={payMethod === 'CARD' ? '#FFFFFF' : COLORS.textMuted}
+                        />
+                        <Text
+                          style={[
+                            styles.methodTabText,
+                            payMethod === 'CARD' && styles.methodTabTextActive,
+                          ]}
+                        >
+                          Card
+                        </Text>
+                      </TouchableOpacity>
+                    </View>
+
+                    {payMethod === 'UPI' ? (
                   <View style={styles.methodBody}>
                     <Text style={styles.methodHint}>Choose your UPI app</Text>
                     <View style={styles.upiCircleRow}>
@@ -1663,6 +1681,8 @@ export const CheckoutScreen: React.FC<{ route: any; navigation: any }> = ({
                   </View>
                 )}
               </View>
+                </>
+              )}
 
               {/* 3. Simple Bill Summary */}
               <View style={styles.card}>
@@ -1695,10 +1715,14 @@ export const CheckoutScreen: React.FC<{ route: any; navigation: any }> = ({
                 </View>
                 <View style={styles.priceDivider} />
                 <View style={styles.priceRow}>
-                  <Text style={styles.priceTotalK}>Pay now</Text>
-                  <Text style={styles.priceTotalV}>{formatINR(payableNow)}</Text>
+                  <Text style={styles.priceTotalK}>
+                    {payMethod === 'COUNTER' ? 'Due at counter' : 'Pay now'}
+                  </Text>
+                  <Text style={styles.priceTotalV}>
+                    {formatINR(payMethod === 'COUNTER' ? totalAmount : payableNow)}
+                  </Text>
                 </View>
-                {balanceLater > 0 ? (
+                {payMethod !== 'COUNTER' && balanceLater > 0 ? (
                   <View style={styles.priceRow}>
                     <Text style={styles.priceK}>Balance on delivery</Text>
                     <Text style={styles.priceV}>{formatINR(balanceLater)}</Text>
@@ -1710,7 +1734,7 @@ export const CheckoutScreen: React.FC<{ route: any; navigation: any }> = ({
               <PrimaryButton
                 title={
                   payMethod === 'COUNTER'
-                    ? `Reserve Order • Pay at Counter`
+                    ? 'Reserve Order • Pay at Boutique'
                     : payMethod === 'UPI'
                     ? `Pay ${formatINR(payableNow)} with ${selectedUpiApp}`
                     : `Pay ${formatINR(payableNow)}`
@@ -2753,6 +2777,50 @@ const makeStyles = (COLORS: ThemeColors) => StyleSheet.create({
     paddingHorizontal: 18,
     paddingBottom: 20,
     paddingTop: 6,
+  },
+  modeSwitchWrap: {
+    flexDirection: 'row',
+    backgroundColor: COLORS.surface,
+    borderRadius: RADIUS.pill,
+    padding: 4,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+  },
+  modeSwitchBtn: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingVertical: 10,
+    borderRadius: RADIUS.pill,
+  },
+  modeSwitchBtnActive: {
+    backgroundColor: COLORS.primaryFill,
+  },
+  modeSwitchText: {
+    fontFamily: FONTS.sansMedium,
+    fontSize: 13,
+    color: COLORS.textMuted,
+  },
+  modeSwitchTextActive: {
+    fontFamily: FONTS.sansSemiBold,
+    color: '#FFFFFF',
+  },
+  counterCard: {
+    alignItems: 'center',
+    backgroundColor: COLORS.surface,
+    borderRadius: RADIUS.lg,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    paddingHorizontal: 18,
+    paddingVertical: 22,
+  },
+  counterAmount: {
+    fontFamily: FONTS.sansBold,
+    fontSize: 30,
+    color: COLORS.text,
+    marginBottom: 2,
   },
   counterWalkInPill: {
     flexDirection: 'row',
