@@ -11,8 +11,10 @@ import {
   Easing,
 } from 'react-native';
 import { Image } from 'expo-image';
+import Svg, { Path, Circle } from 'react-native-svg';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTheme } from '../../context/ThemeContext';
 import { useAuth } from '../../context/AuthContext';
@@ -31,6 +33,8 @@ interface IntroSlide {
   tag: string;
   title: string;
   description: string;
+  highlightIcon: keyof typeof Ionicons.glyphMap;
+  highlightText: string;
   renderAnimation: () => React.ReactElement;
 }
 
@@ -40,6 +44,8 @@ const INTRO_SLIDES: IntroSlide[] = [
     tag: '01  —  BESPOKE',
     title: 'Bridal & Silk\nBlouses',
     description: 'Hand-embroidered Maggam, Aari & Zardosi work tailored in Visakhapatnam.',
+    highlightIcon: 'sparkles-outline',
+    highlightText: 'Maggam  ·  Aari  ·  Zardosi',
     renderAnimation: () => <DressFormAnimation />,
   },
   {
@@ -47,6 +53,8 @@ const INTRO_SLIDES: IntroSlide[] = [
     tag: '02  —  CUSTOM FIT',
     title: 'Designed for\nYour Fit',
     description: 'Choose necklines, back cuts, sleeves & piping with live front-and-back previews.',
+    highlightIcon: 'cut-outline',
+    highlightText: 'Live Preview  ·  Free Fit Guide',
     renderAnimation: () => <NeedleThreadAnimation />,
   },
   {
@@ -54,6 +62,8 @@ const INTRO_SLIDES: IntroSlide[] = [
     tag: '03  —  LIVE TRACKING',
     title: 'Tracked Until\nDelivery',
     description: 'Pay online or at our boutique and follow every stitching stage right to your door.',
+    highlightIcon: 'shield-checkmark-outline',
+    highlightText: 'Online or Boutique  ·  48h Hold',
     renderAnimation: () => <GiftParcelAnimation />,
   },
 ];
@@ -62,7 +72,20 @@ const INTRO_SLIDES: IntroSlide[] = [
 const DOT_SIZE = 7;
 const DOT_GAP = 10;
 const PILL_WIDTH = 28;
-const TRACK_WIDTH = DOT_SIZE * (INTRO_SLIDES.length - 1) + PILL_WIDTH + DOT_GAP * (INTRO_SLIDES.length - 1);
+const TRACK_WIDTH =
+  DOT_SIZE * (INTRO_SLIDES.length - 1) + PILL_WIDTH + DOT_GAP * (INTRO_SLIDES.length - 1);
+
+// Continuous silk thread dimensions spanning all 3 slides horizontally
+const THREAD_WIDTH = SCREEN_WIDTH * INTRO_SLIDES.length;
+const THREAD_HEIGHT = 120;
+const W = SCREEN_WIDTH;
+const SILK_THREAD_PATH = [
+  `M 0 64`,
+  `C ${W * 0.25} 18, ${W * 0.5} 106, ${W * 0.78} 54`,
+  `S ${W * 1.18} 18, ${W * 1.5} 72`,
+  `S ${W * 2.02} 108, ${W * 2.38} 50`,
+  `S ${W * 2.75} 22, ${W * 3} 62`,
+].join(' ');
 
 type Props = NativeStackScreenProps<any, 'Onboarding'>;
 
@@ -130,13 +153,21 @@ export const OnboardingScreen: React.FC<Props> = ({ navigation }) => {
     setActiveIndex(nextIdx);
   };
 
-  // Smooth native-driver dot pill shift
   const maxScroll = Math.max(1, (INTRO_SLIDES.length - 1) * SCREEN_WIDTH);
   const pillTranslateX = scrollX.interpolate({
     inputRange: [0, maxScroll],
     outputRange: [0, TRACK_WIDTH - PILL_WIDTH],
     extrapolate: 'clamp',
   });
+  // Continuous silk thread glides smoothly across all 3 slides
+  const threadTranslateX = scrollX.interpolate({
+    inputRange: [0, maxScroll],
+    outputRange: [0, -maxScroll],
+    extrapolate: 'clamp',
+  });
+
+  const threadColor = isDark ? 'rgba(184,168,150,0.18)' : 'rgba(140,123,107,0.18)';
+  const threadEcho = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(28,28,28,0.06)';
 
   return (
     <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
@@ -171,6 +202,37 @@ export const OnboardingScreen: React.FC<Props> = ({ navigation }) => {
               <Text style={styles.skipText}>Skip</Text>
             </TouchableOpacity>
           ) : null}
+        </View>
+
+        {/* Continuous Faint Silk Thread connecting all 3 slides */}
+        <View pointerEvents="none" style={styles.threadLayer}>
+          <Animated.View
+            style={{
+              width: THREAD_WIDTH,
+              height: THREAD_HEIGHT,
+              transform: [{ translateX: threadTranslateX }],
+            }}
+          >
+            <Svg width={THREAD_WIDTH} height={THREAD_HEIGHT} viewBox={`0 0 ${THREAD_WIDTH} ${THREAD_HEIGHT}`}>
+              <Path
+                d={SILK_THREAD_PATH}
+                stroke={threadColor}
+                strokeWidth={1.3}
+                fill="none"
+              />
+              <Path
+                d={SILK_THREAD_PATH}
+                stroke={threadEcho}
+                strokeWidth={1}
+                strokeDasharray="3 9"
+                transform="translate(0, 14)"
+                fill="none"
+              />
+              {/* Delicate stitch knots at slide transitions */}
+              <Circle cx={W} cy={46} r={3.2} fill={COLORS.secondary} opacity={0.45} />
+              <Circle cx={W * 2} cy={78} r={3.2} fill={COLORS.secondary} opacity={0.45} />
+            </Svg>
+          </Animated.View>
         </View>
 
         {/* Animated Vector Scenes */}
@@ -246,6 +308,16 @@ export const OnboardingScreen: React.FC<Props> = ({ navigation }) => {
                   <Text style={styles.tag}>{item.tag}</Text>
                   <Text style={styles.title}>{item.title}</Text>
                   <Text style={styles.desc}>{item.description}</Text>
+
+                  {/* #9 Clean borderless craft highlight strip */}
+                  <View style={styles.highlightRow}>
+                    <Ionicons
+                      name={item.highlightIcon}
+                      size={13}
+                      color={COLORS.secondaryDark}
+                    />
+                    <Text style={styles.highlightText}>{item.highlightText}</Text>
+                  </View>
                 </Animated.View>
               </View>
             );
@@ -254,7 +326,6 @@ export const OnboardingScreen: React.FC<Props> = ({ navigation }) => {
 
         {/* Sleek Footer Controls */}
         <View style={styles.footer}>
-          {/* Smooth native-driver sliding indicator */}
           <View style={styles.indicatorTrack}>
             <View style={styles.indicatorDots}>
               {INTRO_SLIDES.map((s) => (
@@ -315,6 +386,7 @@ const makeStyles = (COLORS: ThemeColors) =>
       paddingHorizontal: SPACING.xl,
       paddingTop: 12,
       paddingBottom: 6,
+      zIndex: 2,
     },
     brandRow: {
       flexDirection: 'row',
@@ -345,6 +417,14 @@ const makeStyles = (COLORS: ThemeColors) =>
       fontSize: 14,
       color: COLORS.textMuted,
     },
+    threadLayer: {
+      position: 'absolute',
+      top: '27%',
+      left: 0,
+      right: 0,
+      height: THREAD_HEIGHT,
+      overflow: 'hidden',
+    },
     slide: {
       width: SCREEN_WIDTH,
       flex: 1,
@@ -355,7 +435,7 @@ const makeStyles = (COLORS: ThemeColors) =>
     artContainer: {
       alignItems: 'center',
       justifyContent: 'center',
-      marginBottom: 28,
+      marginBottom: 26,
     },
     copyBlock: {
       alignItems: 'center',
@@ -384,6 +464,21 @@ const makeStyles = (COLORS: ThemeColors) =>
       textAlign: 'center',
       marginTop: 12,
       maxWidth: 300,
+    },
+    highlightRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+      marginTop: 18,
+      paddingTop: 14,
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: COLORS.border,
+    },
+    highlightText: {
+      fontFamily: FONTS.sansMedium,
+      fontSize: 12,
+      color: COLORS.secondaryDark,
+      letterSpacing: 0.4,
     },
     footer: {
       alignItems: 'center',

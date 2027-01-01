@@ -47,11 +47,15 @@ const AppShell: React.FC = () => {
       }
     };
 
-    checkAndApply();
+    // Delay fallback cold check slightly so Smart Splash handles initial launch first
+    const initTimer = setTimeout(checkAndApply, 4000);
     const sub = AppState.addEventListener('change', (state) => {
       if (state === 'active') checkAndApply();
     });
-    return () => sub.remove();
+    return () => {
+      clearTimeout(initTimer);
+      sub.remove();
+    };
   }, []);
 
   return (
