@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import * as Clipboard from 'expo-clipboard';
 import { useStore } from '../../context/StoreContext';
 import { DesignCard } from '../../components/DesignCard';
 import { PrimaryButton } from '../../components/PrimaryButton';
@@ -51,9 +52,19 @@ export const WishlistScreen: React.FC<{ navigation: any }> = ({ navigation }) =>
     const lines = saved.map(
       (d, idx) => `${idx + 1}. ${d.name} — ${formatINR(d.price)}`
     );
-    await Share.share({
-      message: `My Ammaji Fashions Wishlist:\n\n${lines.join('\n')}\n\nTotal estimate: ${formatINR(totalValue)}`,
-    }).catch(() => {});
+    const text = `My Ammaji Fashions Wishlist:\n\n${lines.join('\n')}\n\nTotal estimate: ${formatINR(totalValue)}`;
+    try {
+      await Share.share(
+        { title: 'Ammaji Fashions Wishlist', message: text },
+        { dialogTitle: 'Share Wishlist' }
+      );
+    } catch {
+      await Clipboard.setStringAsync(text).catch(() => {});
+      showAtelierPrompt(
+        'Copied to Clipboard',
+        'Share menu could not open on this device, so your wishlist was copied for you to paste anywhere.'
+      );
+    }
   };
 
   const handleClearAll = () => {

@@ -18,6 +18,7 @@ import {
 import { Image } from 'expo-image';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import * as Clipboard from 'expo-clipboard';
 import { useAuth } from '../../context/AuthContext';
 import { useStore } from '../../context/StoreContext';
 import {COLORS, FONTS, RADIUS, SPACING, ThemeColors} from '../../constants/theme';
@@ -25,6 +26,7 @@ import { formatINR } from '../../constants/config';
 import { PrimaryButton } from '../../components/PrimaryButton';
 import { HeaderBar } from '../../components/HeaderBar';
 import { DesignCard } from '../../components/DesignCard';
+import { showAtelierPrompt } from '../../components/AtelierPrompt';
 import { inquireDesignOnWhatsApp } from '../../services/whatsapp';
 import { recordRecentlyViewed } from '../../services/recentlyViewed';
 import { Design } from '../../types';
@@ -50,6 +52,7 @@ export const DesignDetailsScreen: React.FC<{ route: any; navigation: any }> = ({
   const [imgFailed, setImgFailed] = useState(false);
 
   const scrollY = useRef(new Animated.Value(0)).current;
+  const sharingRef = useRef(false);
 
   useEffect(() => {
     setImgFailed(false);
@@ -59,11 +62,39 @@ export const DesignDetailsScreen: React.FC<{ route: any; navigation: any }> = ({
   }, [design?.id, design?.imageUrl]);
 
   const handleShareDesign = async () => {
-    if (!design) return;
+    if (!design || sharingRef.current) return;
+    sharingRef.current = true;
     const cat = design.category?.name ? ` (${design.category.name})` : '';
-    await Share.share({
-      message: `Check out "${design.name}"${cat} on Ammaji Fashions — ${formatINR(design.price)}. Book with just 20% advance!`,
-    }).catch(() => {});
+    const rawUrl = design.imageUrl?.trim() || '';
+    const shareUrl =
+      rawUrl.startsWith('http://') || rawUrl.startsWith('https://') ? rawUrl : '';
+    const text = [
+      `Check out "${design.name}"${cat} on Ammaji Fashions`,
+      `Price: ${formatINR(design.price)} (Book with 20% advance)`,
+      shareUrl,
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    try {
+      await Share.share(
+        {
+          title: design.name,
+          message: text,
+        },
+        { dialogTitle: `Share ${design.name}` }
+      );
+    } catch {
+      await Clipboard.setStringAsync(text).catch(() => {});
+      showAtelierPrompt(
+        'Copied to Clipboard',
+        'Share menu could not open on this device, so the design details were copied for you to paste anywhere.'
+      );
+    } finally {
+      setTimeout(() => {
+        sharingRef.current = false;
+      }, 350);
+    }
   };
 
   const similarDesigns = useMemo(() => {
@@ -270,20 +301,30 @@ export const DesignDetailsScreen: React.FC<{ route: any; navigation: any }> = ({
         <Text style={styles.stickyTitle} numberOfLines={1}>
           {design.name}
         </Text>
-        <TouchableOpacity
-          onPress={() => {
-            if (!requireAuth('Sign in to save favorites', 'Save designs to your wishlist.')) return;
-            toggleWishlist(design);
-          }}
-          style={styles.stickyIconBtn}
-          hitSlop={8}
-        >
-          <Ionicons
-            name={isWishlisted ? 'heart' : 'heart-outline'}
-            size={19}
-            color={isWishlisted ? COLORS.primary : COLORS.text}
-          />
-        </TouchableOpacity>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <TouchableOpacity
+            onPress={handleShareDesign}
+            style={styles.stickyIconBtn}
+            hitSlop={8}
+            accessibilityLabel="Share design"
+          >
+            <Ionicons name="share-social-outline" size={18} color={COLORS.text} />
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={() => {
+              if (!requireAuth('Sign in to save favorites', 'Save designs to your wishlist.')) return;
+              toggleWishlist(design);
+            }}
+            style={styles.stickyIconBtn}
+            hitSlop={8}
+          >
+            <Ionicons
+              name={isWishlisted ? 'heart' : 'heart-outline'}
+              size={19}
+              color={isWishlisted ? COLORS.primary : COLORS.text}
+            />
+          </TouchableOpacity>
+        </View>
       </Animated.View>
 
       <KeyboardAvoidingView
@@ -300,41 +341,43 @@ export const DesignDetailsScreen: React.FC<{ route: any; navigation: any }> = ({
           )}
           contentContainerStyle={{ paddingBottom: 100 + insets.bottom }}
         >
-          <TouchableOpacity
-            activeOpacity={0.95}
-            onPress={() => {
-              resetZoom();
-              setShowZoom(true);
-            }}
-            style={styles.imageWrap}
-          >
-            <Animated.View
-              style={[
-                StyleSheet.absoluteFill,
-                { transform: [{ translateY: heroTranslateY }, { scale: heroScale }] },
-              ]}
+          <View style={styles.imageWrap}>
+            <TouchableOpacity
+              activeOpacity={0.95}
+              onPress={() => {
+                resetZoom();
+                setShowZoom(true);
+              }}
+              style={StyleSheet.absoluteFill}
             >
-              <Image
-                source={{ uri: imageUri }}
-                onError={() => setImgFailed(true)}
-                style={styles.image}
-                contentFit="cover"
-                transition={260}
-                cachePolicy="memory-disk"
-              />
-            </Animated.View>
+              <Animated.View
+                style={[
+                  StyleSheet.absoluteFill,
+                  { transform: [{ translateY: heroTranslateY }, { scale: heroScale }] },
+                ]}
+              >
+                <Image
+                  source={{ uri: imageUri }}
+                  onError={() => setImgFailed(true)}
+                  style={styles.image}
+                  contentFit="cover"
+                  transition={260}
+                  cachePolicy="memory-disk"
+                />
+              </Animated.View>
+            </TouchableOpacity>
 
             <TouchableOpacity
               style={[styles.overlayBtn, styles.backBtn]}
               onPress={() => navigation.goBack()}
-              hitSlop={6}
+              hitSlop={8}
             >
               <Ionicons name="chevron-back" size={20} color={COLORS.text} />
             </TouchableOpacity>
 
             <TouchableOpacity
               style={[styles.overlayBtn, styles.shareOverlayBtn]}
-              hitSlop={6}
+              hitSlop={8}
               onPress={handleShareDesign}
               accessibilityLabel="Share design"
             >
@@ -343,7 +386,7 @@ export const DesignDetailsScreen: React.FC<{ route: any; navigation: any }> = ({
 
             <TouchableOpacity
               style={[styles.overlayBtn, styles.heartBtn]}
-              hitSlop={6}
+              hitSlop={8}
               onPress={() => {
                 if (
                   !requireAuth(
@@ -363,11 +406,11 @@ export const DesignDetailsScreen: React.FC<{ route: any; navigation: any }> = ({
               />
             </TouchableOpacity>
 
-            <View style={styles.zoomHint}>
+            <View pointerEvents="none" style={styles.zoomHint}>
               <Ionicons name="expand-outline" size={13} color={COLORS.text} />
               <Text style={styles.zoomHintText}>Tap to zoom</Text>
             </View>
-          </TouchableOpacity>
+          </View>
 
           <View style={styles.content}>
             {design.category?.name ? (
