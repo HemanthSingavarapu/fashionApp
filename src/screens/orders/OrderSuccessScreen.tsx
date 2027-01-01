@@ -68,6 +68,7 @@ export const OrderSuccessScreen: React.FC<{ route: any; navigation: any }> = ({
     );
   }
 
+  const isCounterOrder = Boolean(order.transactionNumber?.startsWith('COUNTER-'));
   const isConfirmed =
     order.paymentStatus === 'SUCCESS' || order.orderStatus === 'PAYMENT_CONFIRMED';
 
@@ -105,10 +106,14 @@ export const OrderSuccessScreen: React.FC<{ route: any; navigation: any }> = ({
             ],
           }}
         >
-          <Text style={styles.eyebrow}>ORDER PLACED</Text>
+          <Text style={styles.eyebrow}>
+            {isCounterOrder ? 'ORDER RESERVED' : 'ORDER PLACED'}
+          </Text>
           <Text style={styles.title}>Thank you for your order</Text>
           <Text style={styles.subtitle}>
-            {isConfirmed
+            {isCounterOrder
+              ? 'Show this order number at our Dwaraka Nagar counter to pay by cash or UPI when dropping off your saree cloth.'
+              : isConfirmed
               ? 'Payment confirmed and your tailoring slot is reserved at our Visakhapatnam atelier.'
               : 'Our atelier is verifying your payment reference and will confirm your slot shortly.'}
           </Text>
@@ -135,10 +140,14 @@ export const OrderSuccessScreen: React.FC<{ route: any; navigation: any }> = ({
             </View>
             <View style={styles.row}>
               <Text style={styles.k}>
-                {order.transactionNumber?.startsWith('TXN-') ? 'Reference' : 'UTR Reference'}
+                {isCounterOrder
+                  ? 'Payment mode'
+                  : order.transactionNumber?.startsWith('TXN-')
+                  ? 'Reference'
+                  : 'UTR Reference'}
               </Text>
               <Text style={[styles.v, { color: COLORS.primary }]}>
-                {order.transactionNumber || 'Pending'}
+                {isCounterOrder ? 'Cash at counter' : order.transactionNumber || 'Pending'}
               </Text>
             </View>
             <View style={styles.row}>

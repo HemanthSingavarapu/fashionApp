@@ -284,7 +284,7 @@ export const CheckoutScreen: React.FC<{ route: any; navigation: any }> = ({
 
   // Step 3: Payment
   const [paymentType, setPaymentType] = useState<PaymentType>('ADVANCE_20');
-  const [payMethod, setPayMethod] = useState<'UPI' | 'CARD'>('UPI');
+  const [payMethod, setPayMethod] = useState<'UPI' | 'CARD' | 'COUNTER'>('UPI');
   const [selectedUpiApp, setSelectedUpiApp] = useState('PhonePe');
   const [showQr, setShowQr] = useState(false);
   const [cardName, setCardName] = useState('');
@@ -517,6 +517,35 @@ export const CheckoutScreen: React.FC<{ route: any; navigation: any }> = ({
       }
     }
 
+    if (payMethod === 'COUNTER') {
+      const counterRef = `COUNTER-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${Math.floor(
+        1000 + Math.random() * 9000
+      )}`;
+      setSubmitting(true);
+      try {
+        if (!isDemoSession) {
+          await refreshOrders(false);
+        }
+      } catch {
+        // Non-blocking refresh
+      }
+      isCompletingRef.current = true;
+      setSubmitting(false);
+      setPaymentCompleted(true);
+      navigation.replace('OrderSuccess', {
+        order: {
+          ...createdOrder,
+          paymentType,
+          paidAmount: 0,
+          balanceAmount: totalAmount,
+          transactionNumber: counterRef,
+          paymentStatus: 'PENDING',
+          orderStatus: createdOrder.orderStatus || 'PENDING_PAYMENT',
+        },
+      });
+      return;
+    }
+
     setSubmitting(true);
     const txnRef = `TXN-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${Math.floor(
       100000 + Math.random() * 900000
@@ -595,6 +624,7 @@ export const CheckoutScreen: React.FC<{ route: any; navigation: any }> = ({
     paymentType,
     payableNow,
     balanceLater,
+    totalAmount,
     refreshOrders,
     navigation,
   ]);
@@ -1365,7 +1395,7 @@ export const CheckoutScreen: React.FC<{ route: any; navigation: any }> = ({
                   <TouchableOpacity
                     activeOpacity={0.85}
                     onPress={() => {
-                                        setPayMethod('CARD');
+                      setPayMethod('CARD');
                     }}
                     style={[
                       styles.methodTab,
@@ -1386,9 +1416,53 @@ export const CheckoutScreen: React.FC<{ route: any; navigation: any }> = ({
                       Card
                     </Text>
                   </TouchableOpacity>
+                  <TouchableOpacity
+                    activeOpacity={0.85}
+                    onPress={() => {
+                      setPayMethod('COUNTER');
+                    }}
+                    style={[
+                      styles.methodTab,
+                      payMethod === 'COUNTER' && styles.methodTabActive,
+                    ]}
+                  >
+                    <Ionicons
+                      name="storefront-outline"
+                      size={15}
+                      color={payMethod === 'COUNTER' ? '#FFFFFF' : COLORS.textMuted}
+                    />
+                    <Text
+                      style={[
+                        styles.methodTabText,
+                        payMethod === 'COUNTER' && styles.methodTabTextActive,
+                      ]}
+                    >
+                      Counter
+                    </Text>
+                  </TouchableOpacity>
                 </View>
 
-                {payMethod === 'UPI' ? (
+                {payMethod === 'COUNTER' ? (
+                  <View style={styles.counterBody}>
+                    <View style={styles.counterIconWrap}>
+                      <Ionicons name="storefront-outline" size={24} color={COLORS.primary} />
+                    </View>
+                    <Text style={styles.counterTitle}>Cash at Boutique Counter</Text>
+                    <Text style={styles.counterSub}>
+                      Reserve your order now with zero online payment. Pay{' '}
+                      <Text style={{ fontFamily: FONTS.sansSemiBold, color: COLORS.text }}>
+                        {formatINR(payableNow)}
+                      </Text>{' '}
+                      by cash or UPI at our counter when you drop off your saree cloth.
+                    </Text>
+                    <View style={styles.counterAddrPill}>
+                      <Ionicons name="location-outline" size={14} color={COLORS.secondaryDark} />
+                      <Text style={styles.counterAddrText} numberOfLines={2}>
+                        {APP_CONFIG.address}
+                      </Text>
+                    </View>
+                  </View>
+                ) : payMethod === 'UPI' ? (
                   <View style={styles.methodBody}>
                     <Text style={styles.methodHint}>Choose your UPI app</Text>
                     <View style={styles.upiCircleRow}>
@@ -1612,11 +1686,13 @@ export const CheckoutScreen: React.FC<{ route: any; navigation: any }> = ({
               {/* 4. Primary Action + Trust Caption */}
               <PrimaryButton
                 title={
-                  payMethod === 'UPI'
+                  payMethod === 'COUNTER'
+                    ? `Reserve Order • Pay at Counter`
+                    : payMethod === 'UPI'
                     ? `Pay ${formatINR(payableNow)} with ${selectedUpiApp}`
                     : `Pay ${formatINR(payableNow)}`
                 }
-                icon="lock-closed-outline"
+                icon={payMethod === 'COUNTER' ? 'checkmark-circle-outline' : 'lock-closed-outline'}
                 onPress={handlePay}
                 loading={submitting}
                 fullWidth
@@ -2648,6 +2724,52 @@ const makeStyles = (COLORS: ThemeColors) => StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     marginBottom: 10,
+  },
+  counterBody: {
+    alignItems: 'center',
+    paddingHorizontal: 18,
+    paddingBottom: 20,
+    paddingTop: 6,
+  },
+  counterIconWrap: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: COLORS.primarySoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 10,
+  },
+  counterTitle: {
+    fontFamily: FONTS.sansSemiBold,
+    fontSize: 16,
+    color: COLORS.text,
+  },
+  counterSub: {
+    fontFamily: FONTS.sans,
+    fontSize: 13,
+    color: COLORS.textMuted,
+    textAlign: 'center',
+    lineHeight: 19,
+    marginTop: 6,
+  },
+  counterAddrPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginTop: 14,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: RADIUS.md,
+    backgroundColor: COLORS.surfaceWarm,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: COLORS.border,
+  },
+  counterAddrText: {
+    fontFamily: FONTS.sansMedium,
+    fontSize: 12,
+    color: COLORS.textMuted,
+    flex: 1,
   },
   summaryMetaBar: {
     flexDirection: 'row',

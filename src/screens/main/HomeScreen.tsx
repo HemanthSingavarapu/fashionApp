@@ -906,13 +906,13 @@ export const HomeScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
         </View>
       ) : null}
 
-      {/* Smooth Back-to-Top Floating Pill */}
+      {/* Smooth Back-to-Top Circle Button above WhatsApp FAB */}
       {showBackTop ? (
         <Animated.View
           style={[
             styles.backTopWrap,
             {
-              bottom: showActivePill ? 78 : 16,
+              bottom: showActivePill ? 142 : 80,
               opacity: backTopOpacity,
             },
           ]}
@@ -923,8 +923,7 @@ export const HomeScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
             style={[styles.backTopBtn, SHADOWS.md]}
             accessibilityLabel="Scroll back to top"
           >
-            <Ionicons name="arrow-up" size={15} color={COLORS.text} />
-            <Text style={styles.backTopText}>Top</Text>
+            <Ionicons name="arrow-up" size={20} color={COLORS.primary} />
           </TouchableOpacity>
         </Animated.View>
       ) : null}
@@ -1540,24 +1539,18 @@ const makeStyles = (COLORS: ThemeColors, isDark: boolean) => StyleSheet.create({
   },
   backTopWrap: {
     position: 'absolute',
-    left: 18,
-    zIndex: 18,
+    right: 22,
+    zIndex: 19,
   },
   backTopBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     backgroundColor: COLORS.surface,
     borderWidth: 1,
     borderColor: COLORS.border,
-    borderRadius: RADIUS.pill,
-    paddingHorizontal: 13,
-    paddingVertical: 9,
-  },
-  backTopText: {
-    fontFamily: FONTS.sansSemiBold,
-    fontSize: 12,
-    color: COLORS.text,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   activePillClose: {
     width: 26,
