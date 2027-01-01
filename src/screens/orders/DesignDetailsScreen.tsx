@@ -50,6 +50,7 @@ export const DesignDetailsScreen: React.FC<{ route: any; navigation: any }> = ({
   const { designs, wishlistIds, toggleWishlist } = useStore();
   const [notes, setNotes] = useState('');
   const [imgFailed, setImgFailed] = useState(false);
+  const [showBreakdown, setShowBreakdown] = useState(false);
 
   const scrollY = useRef(new Animated.Value(0)).current;
   const sharingRef = useRef(false);
@@ -427,6 +428,67 @@ export const DesignDetailsScreen: React.FC<{ route: any; navigation: any }> = ({
               Custom stitching • Pre-washed cotton lining included
             </Text>
 
+            {/* Transparent Price Breakdown (#30) */}
+            {(() => {
+              const total = Math.max(0, Math.round(design.price || 0));
+              const liningFee = total >= 1200 ? 180 : 120;
+              const finishingFee = total >= 1500 ? 120 : 80;
+              const baseTailoring = Math.min(900, Math.max(400, total - liningFee - finishingFee));
+              const workTier = Math.max(0, total - baseTailoring - liningFee - finishingFee);
+              return (
+                <View style={styles.breakdownCard}>
+                  <TouchableOpacity
+                    activeOpacity={0.8}
+                    onPress={() => setShowBreakdown((v) => !v)}
+                    style={styles.breakdownHead}
+                  >
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                      <Ionicons name="receipt-outline" size={14} color={COLORS.primary} />
+                      <Text style={styles.breakdownHeadText}>View price breakdown</Text>
+                    </View>
+                    <Ionicons
+                      name={showBreakdown ? 'chevron-up' : 'chevron-down'}
+                      size={16}
+                      color={COLORS.textMuted}
+                    />
+                  </TouchableOpacity>
+                  {showBreakdown ? (
+                    <View style={styles.breakdownBody}>
+                      <View style={styles.breakdownRow}>
+                        <Text style={styles.breakdownK}>Base tailoring & pattern cut</Text>
+                        <Text style={styles.breakdownV}>{formatINR(baseTailoring)}</Text>
+                      </View>
+                      {workTier > 0 ? (
+                        <View style={styles.breakdownRow}>
+                          <Text style={styles.breakdownK}>
+                            {design.category?.name || 'Design'} work & embroidery
+                          </Text>
+                          <Text style={styles.breakdownV}>{formatINR(workTier)}</Text>
+                        </View>
+                      ) : null}
+                      <View style={styles.breakdownRow}>
+                        <Text style={styles.breakdownK}>Pre-washed cotton lining</Text>
+                        <Text style={styles.breakdownV}>{formatINR(liningFee)}</Text>
+                      </View>
+                      <View style={styles.breakdownRow}>
+                        <Text style={styles.breakdownK}>Piping & concealed finishing</Text>
+                        <Text style={styles.breakdownV}>{formatINR(finishingFee)}</Text>
+                      </View>
+                      <View style={styles.breakdownRow}>
+                        <Text style={styles.breakdownK}>Post-delivery alteration</Text>
+                        <Text style={[styles.breakdownV, { color: COLORS.success }]}>Free</Text>
+                      </View>
+                      <View style={styles.breakdownDivider} />
+                      <View style={styles.breakdownRow}>
+                        <Text style={styles.breakdownTotalK}>Total estimate</Text>
+                        <Text style={styles.breakdownTotalV}>{formatINR(total)}</Text>
+                      </View>
+                    </View>
+                  ) : null}
+                </View>
+              );
+            })()}
+
             <View style={styles.divider} />
 
             <Text style={styles.desc}>
@@ -698,6 +760,64 @@ const makeStyles = (COLORS: ThemeColors, isDark: boolean) => StyleSheet.create({
     fontSize: 12,
     color: COLORS.textLight,
     marginTop: 2,
+  },
+  breakdownCard: {
+    marginTop: 12,
+    borderRadius: RADIUS.md,
+    backgroundColor: COLORS.surface,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    overflow: 'hidden',
+  },
+  breakdownHead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 14,
+    paddingVertical: 11,
+  },
+  breakdownHeadText: {
+    fontFamily: FONTS.sansSemiBold,
+    fontSize: 12.5,
+    color: COLORS.primary,
+  },
+  breakdownBody: {
+    paddingHorizontal: 14,
+    paddingBottom: 12,
+    paddingTop: 2,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: COLORS.borderLight,
+    gap: 6,
+  },
+  breakdownRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  breakdownK: {
+    fontFamily: FONTS.sans,
+    fontSize: 12.5,
+    color: COLORS.textMuted,
+  },
+  breakdownV: {
+    fontFamily: FONTS.sansSemiBold,
+    fontSize: 12.5,
+    color: COLORS.text,
+  },
+  breakdownDivider: {
+    height: StyleSheet.hairlineWidth,
+    backgroundColor: COLORS.border,
+    marginVertical: 4,
+  },
+  breakdownTotalK: {
+    fontFamily: FONTS.sansSemiBold,
+    fontSize: 13.5,
+    color: COLORS.text,
+  },
+  breakdownTotalV: {
+    fontFamily: FONTS.sansBold,
+    fontSize: 14.5,
+    color: COLORS.primary,
   },
   divider: {
     height: StyleSheet.hairlineWidth,

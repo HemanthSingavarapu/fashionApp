@@ -12,6 +12,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
+import QRCode from 'react-native-qrcode-svg';
 import {COLORS, FONTS, RADIUS, SPACING, ThemeColors} from '../../constants/theme';
 import { formatINR } from '../../constants/config';
 import { PrimaryButton } from '../../components/PrimaryButton';
@@ -175,6 +176,21 @@ export const OrderSuccessScreen: React.FC<{ route: any; navigation: any }> = ({
                 Courier charges are excluded from the stitching price. We will share the courier copy on dispatch.
               </Text>
             </View>
+
+            {/* Scannable Counter Receipt QR Code (#25) */}
+            <View style={styles.receiptQrWrap}>
+              <View style={styles.receiptQrFrame}>
+                <QRCode
+                  value={`AMMAJI:${order.orderNumber}`}
+                  size={104}
+                  color="#1F1918"
+                  backgroundColor="#FFFFFF"
+                />
+              </View>
+              <Text style={styles.receiptQrCaption}>
+                Scan at our Dwaraka Nagar counter for quick lookup
+              </Text>
+            </View>
           </View>
 
           <View style={styles.actions}>
@@ -313,6 +329,27 @@ const makeStyles = (COLORS: ThemeColors) => StyleSheet.create({
     fontSize: 11.5,
     color: COLORS.textMuted,
     lineHeight: 16,
+  },
+  receiptQrWrap: {
+    alignItems: 'center',
+    marginTop: 16,
+    paddingTop: 14,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: COLORS.borderLight,
+  },
+  receiptQrFrame: {
+    padding: 10,
+    borderRadius: RADIUS.md,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: COLORS.border,
+  },
+  receiptQrCaption: {
+    fontFamily: FONTS.sans,
+    fontSize: 11.5,
+    color: COLORS.textLight,
+    marginTop: 8,
+    textAlign: 'center',
   },
   actions: { width: '100%', gap: 10 },
   twoCol: { flexDirection: 'row', gap: 10 },

@@ -33,6 +33,7 @@ import { CustomStudioScreen } from '../screens/main/CustomStudioScreen';
 import { ProfileScreen } from '../screens/main/ProfileScreen';
 import { WishlistScreen } from '../screens/main/WishlistScreen';
 import { HelpFaqScreen } from '../screens/main/HelpFaqScreen';
+import { StyleGlossaryScreen } from '../screens/main/StyleGlossaryScreen';
 
 // Order & detail screens
 import { DesignDetailsScreen } from '../screens/orders/DesignDetailsScreen';
@@ -159,6 +160,7 @@ export const AppNavigator: React.FC = () => {
             <Stack.Screen name="MainTabs" component={MainTabs} />
             <Stack.Screen name="Wishlist" component={WishlistScreen} />
             <Stack.Screen name="HelpFaq" component={HelpFaqScreen} />
+            <Stack.Screen name="StyleGlossary" component={StyleGlossaryScreen} />
             <Stack.Screen name="DesignDetails" component={DesignDetailsScreen} />
             <Stack.Screen name="Checkout" component={CheckoutScreen} />
             <Stack.Screen name="OrderSuccess" component={OrderSuccessScreen} />

@@ -322,6 +322,12 @@ export const ProfileScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
       onPress: () => navigation.navigate('MeasurementGuide'),
     },
     {
+      icon: 'book-outline' as const,
+      title: 'Style Glossary',
+      subtitle: 'Maggam, Aari, necklines & sleeves',
+      onPress: () => navigation.navigate('StyleGlossary'),
+    },
+    {
       icon: 'heart-outline' as const,
       title: 'Wishlist',
       subtitle: `${wishlistIds.length} saved designs`,

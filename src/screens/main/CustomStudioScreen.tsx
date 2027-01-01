@@ -193,6 +193,15 @@ export const CustomStudioScreen: React.FC<{ navigation: any }> = ({ navigation }
         <View style={styles.studioActions}>
           <TouchableOpacity
             activeOpacity={0.8}
+            onPress={() => navigation.navigate('StyleGlossary')}
+            style={styles.resetIconBtn}
+            accessibilityLabel="Style Glossary"
+            hitSlop={6}
+          >
+            <Ionicons name="book-outline" size={16} color={COLORS.textMuted} />
+          </TouchableOpacity>
+          <TouchableOpacity
+            activeOpacity={0.8}
             onPress={handleInspireMe}
             style={styles.inspirePill}
             accessibilityLabel="Inspire me with a random blouse combination"

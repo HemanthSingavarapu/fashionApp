@@ -63,6 +63,7 @@ export const TrackOrderScreen: React.FC<{ route: any; navigation: any }> = ({
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
   const [copied, setCopied] = useState(false);
+  const [showReceiptQr, setShowReceiptQr] = useState(false);
 
   // Retry UTR Modal
   const [showUtrModal, setShowUtrModal] = useState(false);
@@ -507,10 +508,18 @@ export const TrackOrderScreen: React.FC<{ route: any; navigation: any }> = ({
             <View style={styles.actionGrid}>
               <TouchableOpacity
                 style={styles.actionTile}
+                onPress={() => setShowReceiptQr((v) => !v)}
+              >
+                <Ionicons name="qr-code-outline" size={19} color={COLORS.primary} />
+                <Text style={styles.actionTileText}>{showReceiptQr ? 'Hide QR' : 'Receipt QR'}</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.actionTile}
                 onPress={() => downloadAndShareInvoice(order)}
               >
                 <Ionicons name="document-text-outline" size={19} color={COLORS.primary} />
-                <Text style={styles.actionTileText}>PDF Invoice</Text>
+                <Text style={styles.actionTileText}>Invoice</Text>
               </TouchableOpacity>
 
               <TouchableOpacity style={styles.actionTile} onPress={handleReorder}>
@@ -526,6 +535,23 @@ export const TrackOrderScreen: React.FC<{ route: any; navigation: any }> = ({
                 <Text style={styles.actionTileText}>WhatsApp</Text>
               </TouchableOpacity>
             </View>
+
+            {showReceiptQr ? (
+              <View style={[styles.card, { alignItems: 'center' }]}>
+                <Text style={styles.cardTitle}>Counter Receipt QR</Text>
+                <View style={styles.qrBox}>
+                  <QRCode
+                    value={`AMMAJI:${order.orderNumber}`}
+                    size={132}
+                    color="#1F1918"
+                    backgroundColor="#FFFFFF"
+                  />
+                </View>
+                <Text style={[styles.modalSub, { textAlign: 'center' }]}>
+                  Show this QR code for #{order.orderNumber} at our Dwaraka Nagar counter for fast check-in or pickup.
+                </Text>
+              </View>
+            ) : null}
 
             {canCancel ? (
               <TouchableOpacity onPress={handleCancel} style={styles.cancelLink}>
