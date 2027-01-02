@@ -290,6 +290,13 @@ export const CheckoutScreen: React.FC<{ route: any; navigation: any }> = ({
   const [showQr, setShowQr] = useState(true);
   const [upiRef, setUpiRef] = useState('');
   const [upiRefError, setUpiRefError] = useState('');
+  const [waProofSent, setWaProofSent] = useState(false);
+
+  // Reset proof confirmation if payment split/amount changes
+  useEffect(() => {
+    setWaProofSent(false);
+    setUpiRefError('');
+  }, [paymentType]);
   const [cardName, setCardName] = useState('');
   const [cardNumber, setCardNumber] = useState('');
   const [cardExpiry, setCardExpiry] = useState('');
@@ -561,6 +568,23 @@ export const CheckoutScreen: React.FC<{ route: any; navigation: any }> = ({
     if (payMethod === 'UPI') {
       setUpiRefError('');
       const cleanedUtr = upiRef.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+      if (cleanedUtr.length === 0 && !waProofSent) {
+        showAtelierPrompt(
+          'Payment Proof Needed',
+          'Please send your payment screenshot on WhatsApp or enter your 12-digit UTR number so we can verify your payment.',
+          [
+            { text: 'Enter UTR', style: 'cancel' },
+            {
+              text: 'Send on WhatsApp',
+              onPress: () => {
+                setWaProofSent(true);
+                sharePaymentProofOnWhatsApp(createdOrder, payableNow, paymentType, upiRef);
+              },
+            },
+          ]
+        );
+        return;
+      }
       if (cleanedUtr.length > 0 && (cleanedUtr.length < 12 || cleanedUtr.length > 22)) {
         setUpiRefError('Enter a valid 12–22 character UTR, or leave blank & send screenshot on WhatsApp.');
         return;
@@ -669,6 +693,7 @@ export const CheckoutScreen: React.FC<{ route: any; navigation: any }> = ({
     createdOrder,
     payMethod,
     upiRef,
+    waProofSent,
     cardName,
     cardNumber,
     cardExpiry,
@@ -1662,6 +1687,8 @@ export const CheckoutScreen: React.FC<{ route: any; navigation: any }> = ({
                       activeOpacity={0.85}
                       onPress={() => {
                         if (createdOrder) {
+                          setWaProofSent(true);
+                          setUpiRefError('');
                           sharePaymentProofOnWhatsApp(
                             createdOrder,
                             payableNow,
@@ -1670,16 +1697,33 @@ export const CheckoutScreen: React.FC<{ route: any; navigation: any }> = ({
                           );
                         }
                       }}
-                      style={styles.waProofBtn}
+                      style={[
+                        styles.waProofBtn,
+                        waProofSent && styles.waProofBtnSent,
+                      ]}
                     >
-                      <Ionicons name="logo-whatsapp" size={18} color={COLORS.whatsapp} />
+                      <Ionicons
+                        name={waProofSent ? 'checkmark-circle' : 'logo-whatsapp'}
+                        size={19}
+                        color={COLORS.whatsapp}
+                      />
                       <View style={{ flex: 1 }}>
-                        <Text style={styles.waProofTitle}>Send Screenshot on WhatsApp</Text>
+                        <Text style={styles.waProofTitle}>
+                          {waProofSent
+                            ? 'Screenshot Ready — Tap to Resend'
+                            : 'Send Screenshot on WhatsApp'}
+                        </Text>
                         <Text style={styles.waProofSub}>
-                          Fastest — pre-fills Order #{createdOrder?.orderNumber || ''} & {formatINR(payableNow)}
+                          {waProofSent
+                            ? 'You can now tap "I Have Paid • Submit for Verification" below'
+                            : `Fastest — pre-fills Order #${createdOrder?.orderNumber || ''} & ${formatINR(payableNow)}`}
                         </Text>
                       </View>
-                      <Ionicons name="chevron-forward" size={16} color={COLORS.whatsapp} />
+                      <Ionicons
+                        name={waProofSent ? 'refresh-outline' : 'chevron-forward'}
+                        size={16}
+                        color={COLORS.whatsapp}
+                      />
                     </TouchableOpacity>
 
                     <Text style={styles.optionalUtrLabel}>
@@ -2459,6 +2503,9 @@ const makeStyles = (COLORS: ThemeColors) => StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.whatsapp,
     backgroundColor: COLORS.successSoft,
+  },
+  waProofBtnSent: {
+    borderWidth: 1.5,
   },
   waProofTitle: {
     fontFamily: FONTS.sansSemiBold,
