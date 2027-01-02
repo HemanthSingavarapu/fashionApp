@@ -11,7 +11,7 @@ export const APP_CONFIG = {
 
   // Free Merchant UPI (PhonePe / GPay for Business) & Bank Details
   // Update these values once you share your live merchant UPI ID / bank details
-  upiVpa: 'ammajifashions@upi',
+  upiVpa: '9966282523@ybl',
   upiPayeeName: 'Ammaji Fashions',
   bankName: 'Federal Bank',
   bankAccountNo: '77770113307348',
