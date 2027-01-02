@@ -126,3 +126,54 @@ export function sharePaymentProofOnWhatsApp(
     `\nI am attaching my payment screenshot below. Kindly verify and confirm my order.`;
   return openWhatsApp(msg);
 }
+
+export function shareOrderReceiptOnWhatsApp(order: Order) {
+  const designName = order.design?.name || order.customDesignName || 'Custom Bespoke Blouse';
+  const isCounter = Boolean(
+    order.transactionNumber?.startsWith('CASHCTR') ||
+      order.transactionNumber?.startsWith('COUNTER-')
+  );
+  const isWaProof = Boolean(order.transactionNumber?.startsWith('WAPROOF'));
+  const total = Number(order.amount || 0);
+  const paid = isCounter ? 0 : Number(order.paidAmount ?? total);
+  const balance = Number(order.balanceAmount ?? Math.max(0, total - paid));
+  const plan = isCounter
+    ? 'Pay at Boutique'
+    : order.paymentType === 'ADVANCE_20'
+    ? '20% Advance'
+    : 'Full Payment';
+  const transit =
+    order.courierOption === 'BOUTIQUE'
+      ? 'Doorstep Pickup & Drop'
+      : 'Self Courier / Drop at Atelier';
+  const fit =
+    order.measurementType === 'SAMPLE_BLOUSE' ? 'Sample Blouse' : 'Custom Measurements';
+  const status = isCounter
+    ? 'Reserved (Pay at Counter)'
+    : order.paymentStatus === 'SUCCESS' || order.orderStatus === 'PAYMENT_CONFIRMED'
+    ? 'Payment Confirmed'
+    : 'Under Review';
+  const refLabel = isCounter
+    ? 'Booking Ref'
+    : order.transactionNumber?.startsWith('TXN-')
+    ? 'Transaction Ref'
+    : isWaProof
+    ? 'Proof Ref'
+    : 'UTR / Ref';
+
+  const msg =
+    `*ORDER RECEIPT — AMMAJI FASHIONS*\n` +
+    `• Order ID: *#${order.orderNumber}*\n` +
+    (order.user?.name ? `• Customer: ${order.user.name}\n` : '') +
+    `• Design: ${designName}\n` +
+    `• Fit: ${fit}\n` +
+    `• Transit: ${transit}\n` +
+    `• Plan: ${plan}\n` +
+    `• Total: ${formatINR(total)}\n` +
+    `• Paid Now: *${formatINR(paid)}*\n` +
+    `• Balance Due: ${formatINR(balance)}\n` +
+    `• ${refLabel}: *${order.transactionNumber || 'Pending'}*\n` +
+    `• Status: ${status}\n` +
+    `\nKindly confirm my tailoring slot. Thank you!`;
+  return openWhatsApp(msg);
+}

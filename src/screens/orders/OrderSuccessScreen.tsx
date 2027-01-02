@@ -18,7 +18,7 @@ import { formatINR } from '../../constants/config';
 import { PrimaryButton } from '../../components/PrimaryButton';
 import { HeaderBar } from '../../components/HeaderBar';
 import { downloadAndShareInvoice } from '../../services/invoice';
-import { inquireOrderOnWhatsApp } from '../../services/whatsapp';
+import { shareOrderReceiptOnWhatsApp } from '../../services/whatsapp';
 import { Order } from '../../types';
 
 export const OrderSuccessScreen: React.FC<{ route: any; navigation: any }> = ({
@@ -31,6 +31,8 @@ export const OrderSuccessScreen: React.FC<{ route: any; navigation: any }> = ({
   const order: Order | undefined = route.params?.order;
   const [downloading, setDownloading] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [autoSharing, setAutoSharing] = useState(false);
+  const autoSharedRef = useRef(false);
 
   const checkScale = useRef(new Animated.Value(0.6)).current;
   const contentAnim = useRef(new Animated.Value(0)).current;
@@ -52,6 +54,23 @@ export const OrderSuccessScreen: React.FC<{ route: any; navigation: any }> = ({
       }),
     ]).start();
   }, [order, checkScale, contentAnim]);
+
+  // Auto-open WhatsApp once with full order + UTR receipt so customer just taps Send
+  useEffect(() => {
+    if (!order || autoSharedRef.current) return;
+    autoSharedRef.current = true;
+    const startTimer = setTimeout(() => {
+      setAutoSharing(true);
+      shareOrderReceiptOnWhatsApp(order);
+    }, 1150);
+    const hideTimer = setTimeout(() => {
+      setAutoSharing(false);
+    }, 3600);
+    return () => {
+      clearTimeout(startTimer);
+      clearTimeout(hideTimer);
+    };
+  }, [order]);
 
   if (!order) {
     return (
@@ -121,6 +140,15 @@ export const OrderSuccessScreen: React.FC<{ route: any; navigation: any }> = ({
               ? 'Payment confirmed and your tailoring slot is reserved at our Visakhapatnam atelier.'
               : 'Our atelier is verifying your payment reference and will confirm your slot shortly.'}
           </Text>
+
+          {autoSharing ? (
+            <View style={styles.autoWaBanner}>
+              <Ionicons name="logo-whatsapp" size={14} color={COLORS.whatsapp} />
+              <Text style={styles.autoWaText}>
+                Opening WhatsApp with your order & UTR receipt…
+              </Text>
+            </View>
+          ) : null}
 
           <View style={styles.receipt}>
             <Text style={styles.orderTag}>ORDER NUMBER</Text>
@@ -212,10 +240,10 @@ export const OrderSuccessScreen: React.FC<{ route: any; navigation: any }> = ({
                 style={{ flex: 1 }}
               />
               <PrimaryButton
-                title="WhatsApp"
+                title="Send Receipt"
                 variant="whatsapp"
                 icon="logo-whatsapp"
-                onPress={() => inquireOrderOnWhatsApp(order, 'new order confirmation')}
+                onPress={() => shareOrderReceiptOnWhatsApp(order)}
                 style={{ flex: 1 }}
               />
             </View>
@@ -267,6 +295,23 @@ const makeStyles = (COLORS: ThemeColors) => StyleSheet.create({
     lineHeight: 20,
     marginBottom: 24,
     paddingHorizontal: 8,
+  },
+  autoWaBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
+    backgroundColor: COLORS.successSoft,
+    borderWidth: 1,
+    borderColor: COLORS.whatsapp,
+    borderRadius: RADIUS.pill,
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    marginBottom: 14,
+  },
+  autoWaText: {
+    fontFamily: FONTS.sansMedium,
+    fontSize: 12,
+    color: COLORS.whatsapp,
   },
   receipt: {
     width: '100%',
