@@ -39,7 +39,7 @@ import {
   PaymentType,
 } from '../../types';
 import { fetchLiveLocationAddress } from '../../services/location';
-import { buildUpiUri, openUpiApp, sharePaymentProofOnWhatsApp } from '../../services/whatsapp';
+import { buildUpiUri, openUpiApp } from '../../services/whatsapp';
 import {
   PhonePeBadge,
   GooglePayBadge,
@@ -287,16 +287,7 @@ export const CheckoutScreen: React.FC<{ route: any; navigation: any }> = ({
   const [paymentType, setPaymentType] = useState<PaymentType>('ADVANCE_20');
   const [payMethod, setPayMethod] = useState<'UPI' | 'CARD' | 'COUNTER'>('UPI');
   const [selectedUpiApp, setSelectedUpiApp] = useState('PhonePe');
-  const [showQr, setShowQr] = useState(true);
-  const [upiRef, setUpiRef] = useState('');
-  const [upiRefError, setUpiRefError] = useState('');
-  const [waProofSent, setWaProofSent] = useState(false);
-
-  // Reset proof confirmation if payment split/amount changes
-  useEffect(() => {
-    setWaProofSent(false);
-    setUpiRefError('');
-  }, [paymentType]);
+  const [showQr, setShowQr] = useState(false);
   const [cardName, setCardName] = useState('');
   const [cardNumber, setCardNumber] = useState('');
   const [cardExpiry, setCardExpiry] = useState('');
@@ -565,64 +556,6 @@ export const CheckoutScreen: React.FC<{ route: any; navigation: any }> = ({
       return;
     }
 
-    if (payMethod === 'UPI') {
-      setUpiRefError('');
-      const cleanedUtr = upiRef.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
-      if (cleanedUtr.length === 0 && !waProofSent) {
-        showAtelierPrompt(
-          'Payment Proof Needed',
-          'Please send your payment screenshot on WhatsApp or enter your 12-digit UTR number so we can verify your payment.',
-          [
-            { text: 'Enter UTR', style: 'cancel' },
-            {
-              text: 'Send on WhatsApp',
-              onPress: () => {
-                setWaProofSent(true);
-                sharePaymentProofOnWhatsApp(createdOrder, payableNow, paymentType, upiRef);
-              },
-            },
-          ]
-        );
-        return;
-      }
-      if (cleanedUtr.length > 0 && (cleanedUtr.length < 12 || cleanedUtr.length > 22)) {
-        setUpiRefError('Enter a valid 12–22 character UTR, or leave blank & send screenshot on WhatsApp.');
-        return;
-      }
-      const finalRef =
-        cleanedUtr.length >= 12
-          ? cleanedUtr
-          : `WAPROOF${new Date().toISOString().slice(0, 10).replace(/-/g, '')}${Math.floor(
-              1000 + Math.random() * 9000
-            )}`;
-
-      setSubmitting(true);
-      const utrRes = await submitUtr(createdOrder.id, finalRef, paymentType);
-      isCompletingRef.current = true;
-      setSubmitting(false);
-      if (!utrRes.success) {
-        isCompletingRef.current = false;
-        showAtelierPrompt(
-          'Could Not Submit Payment',
-          utrRes.error || 'Please try again or share your screenshot on WhatsApp.'
-        );
-        return;
-      }
-      setPaymentCompleted(true);
-      navigation.replace('OrderSuccess', {
-        order: {
-          ...createdOrder,
-          paymentType,
-          paidAmount: payableNow,
-          balanceAmount: balanceLater,
-          transactionNumber: finalRef,
-          paymentStatus: 'UNDER_REVIEW',
-          orderStatus: 'PAYMENT_UNDER_REVIEW',
-        },
-      });
-      return;
-    }
-
     setSubmitting(true);
     const txnRef = `TXN-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${Math.floor(
       100000 + Math.random() * 900000
@@ -692,8 +625,6 @@ export const CheckoutScreen: React.FC<{ route: any; navigation: any }> = ({
   }, [
     createdOrder,
     payMethod,
-    upiRef,
-    waProofSent,
     cardName,
     cardNumber,
     cardExpiry,
@@ -1666,88 +1597,23 @@ export const CheckoutScreen: React.FC<{ route: any; navigation: any }> = ({
                         <View style={styles.qrFrame}>
                           <QRCode
                             value={upiUri}
-                            size={156}
+                            size={140}
                             color="#1F1918"
                             backgroundColor="#FFFFFF"
                           />
                         </View>
                         <Text style={styles.qrSub}>
-                          Scan with any UPI app to pay exact {formatINR(payableNow)}
-                        </Text>
-                        <Text style={styles.qrMeta}>
-                          {APP_CONFIG.upiPayeeName} • Order #{createdOrder?.orderNumber || 'NEW'}
+                          Scan with any UPI app to pay {formatINR(payableNow)}
                         </Text>
                       </View>
                     ) : null}
 
-                    {/* Easy Proof: One-tap WhatsApp screenshot + optional UTR */}
-                    <View style={styles.proofDivider} />
-                    <Text style={styles.proofHeading}>After paying, confirm your payment</Text>
-                    <TouchableOpacity
-                      activeOpacity={0.85}
-                      onPress={() => {
-                        if (createdOrder) {
-                          setWaProofSent(true);
-                          setUpiRefError('');
-                          sharePaymentProofOnWhatsApp(
-                            createdOrder,
-                            payableNow,
-                            paymentType,
-                            upiRef
-                          );
-                        }
-                      }}
-                      style={[
-                        styles.waProofBtn,
-                        waProofSent && styles.waProofBtnSent,
-                      ]}
-                    >
-                      <Ionicons
-                        name={waProofSent ? 'checkmark-circle' : 'logo-whatsapp'}
-                        size={19}
-                        color={COLORS.whatsapp}
-                      />
-                      <View style={{ flex: 1 }}>
-                        <Text style={styles.waProofTitle}>
-                          {waProofSent
-                            ? 'Screenshot Ready — Tap to Resend'
-                            : 'Send Screenshot on WhatsApp'}
-                        </Text>
-                        <Text style={styles.waProofSub}>
-                          {waProofSent
-                            ? 'You can now tap "I Have Paid • Submit for Verification" below'
-                            : `Fastest — pre-fills Order #${createdOrder?.orderNumber || ''} & ${formatINR(payableNow)}`}
-                        </Text>
-                      </View>
-                      <Ionicons
-                        name={waProofSent ? 'refresh-outline' : 'chevron-forward'}
-                        size={16}
-                        color={COLORS.whatsapp}
-                      />
-                    </TouchableOpacity>
-
-                    <Text style={styles.optionalUtrLabel}>
-                      Or enter 12-digit UTR / Ref no. (optional)
-                    </Text>
-                    <TextInput
-                      style={[
-                        styles.input,
-                        upiRefError ? { borderColor: COLORS.error } : null,
-                      ]}
-                      placeholder="e.g. 432156789012"
-                      placeholderTextColor={COLORS.textLight}
-                      value={upiRef}
-                      onChangeText={(v) => {
-                        setUpiRef(v.replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 22));
-                        if (upiRefError) setUpiRefError('');
-                      }}
-                      autoCapitalize="characters"
-                      autoCorrect={false}
-                      maxLength={22}
-                    />
-                    {upiRefError ? (
-                      <Text style={styles.utrErrText}>{upiRefError}</Text>
-                    ) : null}
+                    <View style={styles.testModeNote}>
+                      <Ionicons name="flask-outline" size={14} color={COLORS.secondaryDark} />
+                      <Text style={styles.testModeText}>
+                        Test mode — tap Pay below to confirm instantly without real charges.
+                      </Text>
+                    </View>
                   </View>
                 ) : (
                   <View style={styles.methodBody}>
@@ -1879,7 +1745,7 @@ export const CheckoutScreen: React.FC<{ route: any; navigation: any }> = ({
                   payMethod === 'COUNTER'
                     ? 'Reserve Order • Pay at Boutique'
                     : payMethod === 'UPI'
-                    ? 'I Have Paid • Submit for Verification'
+                    ? `Pay ${formatINR(payableNow)} with ${selectedUpiApp}`
                     : `Pay ${formatINR(payableNow)}`
                 }
                 icon={payMethod === 'COUNTER' ? 'checkmark-circle-outline' : 'lock-closed-outline'}
@@ -2481,55 +2347,24 @@ const makeStyles = (COLORS: ThemeColors) => StyleSheet.create({
     borderColor: COLORS.secondaryBorder,
   },
   qrSub: { fontFamily: FONTS.sansMedium, fontSize: 12, color: COLORS.textMuted, marginTop: 10, textAlign: 'center' },
-  qrMeta: { fontFamily: FONTS.sans, fontSize: 11, color: COLORS.textLight, marginTop: 2, textAlign: 'center' },
-  proofDivider: {
-    height: StyleSheet.hairlineWidth,
-    backgroundColor: COLORS.border,
-    marginVertical: 14,
-  },
-  proofHeading: {
-    fontFamily: FONTS.sansSemiBold,
-    fontSize: 12.5,
-    color: COLORS.text,
-    marginBottom: 9,
-  },
-  waProofBtn: {
+  testModeNote: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    borderRadius: RADIUS.md,
+    gap: 7,
+    marginTop: 12,
+    backgroundColor: COLORS.secondarySoft,
     borderWidth: 1,
-    borderColor: COLORS.whatsapp,
-    backgroundColor: COLORS.successSoft,
+    borderColor: COLORS.secondaryBorder,
+    borderRadius: RADIUS.sm,
+    paddingHorizontal: 11,
+    paddingVertical: 9,
   },
-  waProofBtnSent: {
-    borderWidth: 1.5,
-  },
-  waProofTitle: {
-    fontFamily: FONTS.sansSemiBold,
-    fontSize: 13.5,
-    color: COLORS.whatsapp,
-  },
-  waProofSub: {
+  testModeText: {
     fontFamily: FONTS.sans,
     fontSize: 11.5,
-    color: COLORS.textMuted,
-    marginTop: 1,
-  },
-  optionalUtrLabel: {
-    fontFamily: FONTS.sansMedium,
-    fontSize: 11.5,
-    color: COLORS.textMuted,
-    marginTop: 12,
-    marginBottom: 6,
-  },
-  utrErrText: {
-    fontFamily: FONTS.sansMedium,
-    fontSize: 11.5,
-    color: COLORS.error,
-    marginTop: 5,
+    color: COLORS.secondaryDark,
+    flex: 1,
+    lineHeight: 16,
   },
   cardErrBox: {
     flexDirection: 'row',
