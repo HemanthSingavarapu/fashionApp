@@ -39,7 +39,7 @@ import {
   PaymentType,
 } from '../../types';
 import { fetchLiveLocationAddress } from '../../services/location';
-import { openUpiApp, sharePaymentProofOnWhatsApp } from '../../services/whatsapp';
+import { buildUpiUri, openUpiApp, sharePaymentProofOnWhatsApp } from '../../services/whatsapp';
 import {
   PhonePeBadge,
   GooglePayBadge,
@@ -684,14 +684,16 @@ export const CheckoutScreen: React.FC<{ route: any; navigation: any }> = ({
     navigation,
   ]);
 
-  const upiUri = `upi://pay?pa=${encodeURIComponent(
-    APP_CONFIG.upiVpa
-  )}&pn=${encodeURIComponent(APP_CONFIG.upiPayeeName)}&am=${payableNow}&cu=INR&tn=${encodeURIComponent(
-    `Order ${createdOrder?.orderNumber || 'AMMAJI'}`
-  )}`;
+  const upiUri = buildUpiUri({
+    vpa: APP_CONFIG.upiVpa,
+    payeeName: APP_CONFIG.upiPayeeName,
+    amount: payableNow,
+    note: `Order ${createdOrder?.orderNumber || 'AMMAJI'}`,
+    refId: createdOrder?.orderNumber || `AF${Date.now()}`,
+  });
 
   const handleOpenUpiLink = async () => {
-    const opened = await openUpiApp(upiUri);
+    const opened = await openUpiApp(upiUri, selectedUpiApp);
     if (!opened) {
       setShowQr(true);
       showAtelierPrompt(

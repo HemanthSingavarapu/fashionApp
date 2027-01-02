@@ -39,15 +39,57 @@ export function inquireOrderOnWhatsApp(order: Order, topic = 'order update') {
   return openWhatsApp(msg);
 }
 
-export async function openUpiApp(upiUri: string): Promise<boolean> {
-  try {
-    const supported = await Linking.canOpenURL(upiUri);
-    if (!supported) return false;
-    await Linking.openURL(upiUri);
-    return true;
-  } catch {
-    return false;
+export function buildUpiUri(params: {
+  vpa: string;
+  payeeName: string;
+  amount: number;
+  note: string;
+  refId?: string;
+  scheme?: string;
+}): string {
+  const cleanVpa = params.vpa.trim();
+  const cleanName = encodeURIComponent(params.payeeName.trim());
+  const cleanAmount = Math.max(1, Number(params.amount || 0)).toFixed(2);
+  const cleanNote = encodeURIComponent(
+    params.note.replace(/[^a-zA-Z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40)
+  );
+  const cleanRef = (params.refId || '').replace(/[^a-zA-Z0-9]/g, '').slice(0, 30);
+  const baseScheme = params.scheme || 'upi://pay';
+
+  // Keep '@' unencoded in pa= so PhonePe, GPay & Paytm parse the UPI handle reliably
+  return (
+    `${baseScheme}?pa=${cleanVpa}` +
+    `&pn=${cleanName}` +
+    (cleanRef ? `&tr=${cleanRef}` : '') +
+    `&tn=${cleanNote}` +
+    `&am=${cleanAmount}` +
+    `&cu=INR`
+  );
+}
+
+const UPI_APP_SCHEMES: Record<string, string> = {
+  PhonePe: 'phonepe://pay',
+  'Google Pay': 'tez://upi/pay',
+  Paytm: 'paytmmp://pay',
+};
+
+export async function openUpiApp(upiUri: string, preferredApp?: string): Promise<boolean> {
+  const candidates: string[] = [];
+  if (preferredApp && UPI_APP_SCHEMES[preferredApp] && upiUri.startsWith('upi://pay')) {
+    candidates.push(upiUri.replace('upi://pay', UPI_APP_SCHEMES[preferredApp]));
   }
+  candidates.push(upiUri);
+
+  // Try direct openURL first — Android 11+ canOpenURL() returns false without <queries> entries
+  for (const uri of candidates) {
+    try {
+      await Linking.openURL(uri);
+      return true;
+    } catch {
+      // Fall through to next handler
+    }
+  }
+  return false;
 }
 
 export function inquireAlterationOnWhatsApp(

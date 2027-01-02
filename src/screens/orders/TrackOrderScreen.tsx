@@ -33,6 +33,7 @@ import {
 import {COLORS, FONTS, RADIUS, SPACING, ThemeColors} from '../../constants/theme';
 import { downloadAndShareInvoice } from '../../services/invoice';
 import {
+  buildUpiUri,
   inquireAlterationOnWhatsApp,
   inquireOrderOnWhatsApp,
   openUpiApp,
@@ -216,11 +217,13 @@ export const TrackOrderScreen: React.FC<{ route: any; navigation: any }> = ({
   };
 
   const balanceUpiUri = order
-    ? `upi://pay?pa=${encodeURIComponent(APP_CONFIG.upiVpa)}&pn=${encodeURIComponent(
-        APP_CONFIG.upiPayeeName
-      )}&am=${Math.round(balanceDue)}&cu=INR&tn=${encodeURIComponent(
-        `Balance Order ${order.orderNumber}`
-      )}`
+    ? buildUpiUri({
+        vpa: APP_CONFIG.upiVpa,
+        payeeName: APP_CONFIG.upiPayeeName,
+        amount: balanceDue,
+        note: `Balance Order ${order.orderNumber}`,
+        refId: `BAL${order.orderNumber}`,
+      })
     : '';
 
   const handlePayBalanceSubmit = async () => {
