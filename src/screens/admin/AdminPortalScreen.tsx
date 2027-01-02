@@ -343,6 +343,9 @@ export const AdminPortalScreen: React.FC<{ navigation: any }> = ({ navigation })
                   order.transactionNumber?.startsWith('CASHCTR') ||
                     order.transactionNumber?.startsWith('COUNTER-')
                 );
+                const isWhatsAppProof = Boolean(
+                  order.transactionNumber?.startsWith('WAPROOF')
+                );
                 const needsVerify =
                   order.paymentStatus === 'UNDER_REVIEW' ||
                   order.paymentStatus === 'PENDING' ||
@@ -368,6 +371,13 @@ export const AdminPortalScreen: React.FC<{ navigation: any }> = ({ navigation })
                             <Ionicons name="storefront-outline" size={11} color={COLORS.warning} />
                             <Text style={styles.counterBadgeText}>Cash at Counter</Text>
                           </View>
+                        ) : isWhatsAppProof ? (
+                          <View style={[styles.counterBadge, { backgroundColor: COLORS.successSoft, borderColor: COLORS.whatsapp }]}>
+                            <Ionicons name="logo-whatsapp" size={11} color={COLORS.whatsapp} />
+                            <Text style={[styles.counterBadgeText, { color: COLORS.whatsapp }]}>
+                              WhatsApp Proof
+                            </Text>
+                          </View>
                         ) : null}
                       </View>
                       <Text style={styles.statusPill}>{formatStatusLabel(order.orderStatus)}</Text>
@@ -385,7 +395,13 @@ export const AdminPortalScreen: React.FC<{ navigation: any }> = ({ navigation })
                     {needsVerify && order.orderStatus !== 'CANCELLED' ? (
                       <View style={styles.btnRow}>
                         <PrimaryButton
-                          title={isCounter ? 'Mark Cash Received' : 'Verify UTR'}
+                          title={
+                            isCounter
+                              ? 'Mark Cash Received'
+                              : isWhatsAppProof
+                              ? 'Confirm Payment'
+                              : 'Verify UTR'
+                          }
                           icon={isCounter ? 'cash-outline' : 'checkmark-circle-outline'}
                           size="sm"
                           style={{ flex: 1 }}

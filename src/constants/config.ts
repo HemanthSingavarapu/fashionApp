@@ -9,7 +9,8 @@ export const APP_CONFIG = {
   // Set EXPO_PUBLIC_PIXABAY_KEY in .env to enable live Pixabay image search inside Admin Portal
   pixabayApiKey: process.env.EXPO_PUBLIC_PIXABAY_KEY || '',
 
-  // UPI & Bank Details (matches backend config)
+  // Free Merchant UPI (PhonePe / GPay for Business) & Bank Details
+  // Update these values once you share your live merchant UPI ID / bank details
   upiVpa: 'ammajifashions@upi',
   upiPayeeName: 'Ammaji Fashions',
   bankName: 'Federal Bank',

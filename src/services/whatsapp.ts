@@ -67,3 +67,20 @@ export function inquireAlterationOnWhatsApp(
     `\nPlease confirm a convenient slot for complimentary alteration.`;
   return openWhatsApp(msg);
 }
+
+export function sharePaymentProofOnWhatsApp(
+  order: Order,
+  amount: number,
+  paymentType: 'FULL' | 'ADVANCE_20',
+  upiRef?: string
+) {
+  const cleanRef = upiRef?.trim();
+  const plan = paymentType === 'ADVANCE_20' ? '20% Advance' : 'Full Payment';
+  const msg =
+    `*PAYMENT PROOF — AMMAJI FASHIONS*\n` +
+    `• Order ID: *#${order.orderNumber}*\n` +
+    `• Amount Paid: *${formatINR(amount)}* (${plan})\n` +
+    (cleanRef ? `• UPI Ref / UTR: ${cleanRef}\n` : '') +
+    `\nI am attaching my payment screenshot below. Kindly verify and confirm my order.`;
+  return openWhatsApp(msg);
+}
