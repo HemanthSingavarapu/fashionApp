@@ -434,7 +434,10 @@ export const HomeScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
           />
         }
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={styles.scroll}
+        contentContainerStyle={[
+          styles.scroll,
+          { paddingBottom: showActivePill ? 196 : 148 },
+        ]}
       >
         {/* Editorial Time-of-Day Greeting Card */}
         <Animated.View style={{ opacity: greetFade, transform: [{ translateY: greetRise }] }}>
@@ -863,12 +866,45 @@ export const HomeScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
           </View>
         </View>
 
-        {/* Atelier Footer */}
+        {/* Clean Minimal Editorial Atelier Footer (centered to stay clear of FABs) */}
         <View style={styles.footer}>
-          <Text style={styles.footerAddress}>Dwaraka Nagar, Visakhapatnam</Text>
-          <TouchableOpacity onPress={() => navigation.navigate('HelpFaq')} hitSlop={6}>
-            <Text style={styles.footerLink}>Help & FAQs</Text>
-          </TouchableOpacity>
+          <View style={styles.footerRule} />
+          <Text style={styles.footerBrand}>AMMAJI FASHIONS</Text>
+          <Text style={styles.footerTagline}>Bespoke Bridal & Silk Atelier</Text>
+
+          <View style={styles.footerLocationRow}>
+            <Ionicons name="location-outline" size={13} color={COLORS.secondaryDark} />
+            <Text style={styles.footerAddress}>Dwaraka Nagar, Visakhapatnam</Text>
+          </View>
+
+          <View style={styles.footerLinksRow}>
+            <TouchableOpacity
+              activeOpacity={0.75}
+              onPress={() => navigation.navigate('HelpFaq')}
+              style={styles.footerChip}
+            >
+              <Ionicons name="help-circle-outline" size={13} color={COLORS.text} />
+              <Text style={styles.footerChipText}>Help & FAQs</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              activeOpacity={0.75}
+              onPress={() => navigation.navigate('MeasurementGuide')}
+              style={styles.footerChip}
+            >
+              <Ionicons name="resize-outline" size={13} color={COLORS.text} />
+              <Text style={styles.footerChipText}>Fit Guide</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              activeOpacity={0.75}
+              onPress={() => navigation.navigate('StyleGlossary')}
+              style={styles.footerChip}
+            >
+              <Ionicons name="book-outline" size={13} color={COLORS.text} />
+              <Text style={styles.footerChipText}>Glossary</Text>
+            </TouchableOpacity>
+          </View>
+
+          <Text style={styles.footerCopy}>Handcrafted with care in Visakhapatnam</Text>
         </View>
       </ScrollView>
       </KeyboardAvoidingView>
@@ -1081,7 +1117,7 @@ const makeStyles = (COLORS: ThemeColors, isDark: boolean) => StyleSheet.create({
     color: COLORS.warning,
   },
   scroll: {
-    paddingBottom: 96,
+    paddingBottom: 152,
   },
   carouselWrap: {
     position: 'relative',
@@ -1462,25 +1498,73 @@ const makeStyles = (COLORS: ThemeColors, isDark: boolean) => StyleSheet.create({
     color: '#FFFFFF',
   },
   footer: {
-    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
     marginHorizontal: SPACING.xl,
-    marginTop: 26,
-    paddingTop: 16,
+    marginTop: 30,
+    paddingTop: 22,
+    paddingBottom: 18,
+    paddingHorizontal: 14,
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: COLORS.border,
   },
-  footerAddress: {
+  footerRule: {
+    width: 28,
+    height: 1.5,
+    borderRadius: 1,
+    backgroundColor: COLORS.secondary,
+    marginBottom: 12,
+  },
+  footerBrand: {
+    fontFamily: FONTS.sansBold,
+    fontSize: 12.5,
+    letterSpacing: 2.4,
+    color: COLORS.text,
+  },
+  footerTagline: {
     fontFamily: FONTS.sans,
     fontSize: 12,
-    color: COLORS.textLight,
+    color: COLORS.textMuted,
+    marginTop: 3,
   },
-  footerLink: {
-    fontFamily: FONTS.sansSemiBold,
+  footerLocationRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    marginTop: 10,
+  },
+  footerAddress: {
+    fontFamily: FONTS.sansMedium,
     fontSize: 12,
-    color: COLORS.primary,
-    textDecorationLine: 'underline',
+    color: COLORS.secondaryDark,
+  },
+  footerLinksRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    gap: 8,
+    marginTop: 16,
+  },
+  footerChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: RADIUS.pill,
+    backgroundColor: isDark ? COLORS.surfaceElevated : COLORS.surfaceWarm,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+  },
+  footerChipText: {
+    fontFamily: FONTS.sansMedium,
+    fontSize: 11.5,
+    color: COLORS.text,
+  },
+  footerCopy: {
+    fontFamily: FONTS.sans,
+    fontSize: 11,
+    color: COLORS.textLight,
+    marginTop: 16,
   },
   whatsappFabWrap: {
     position: 'absolute',
