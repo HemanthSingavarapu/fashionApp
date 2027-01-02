@@ -874,7 +874,7 @@ export const HomeScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
 
           <View style={styles.footerLocationRow}>
             <Ionicons name="location-outline" size={13} color={COLORS.secondaryDark} />
-            <Text style={styles.footerAddress}>Dwaraka Nagar, Visakhapatnam</Text>
+            <Text style={styles.footerAddress}>Akkayyapalem, Visakhapatnam</Text>
           </View>
 
           <View style={styles.footerLinksRow}>

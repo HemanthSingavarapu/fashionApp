@@ -551,7 +551,7 @@ export const TrackOrderScreen: React.FC<{ route: any; navigation: any }> = ({
                   />
                 </View>
                 <Text style={[styles.modalSub, { textAlign: 'center' }]}>
-                  Show this QR code for #{order.orderNumber} at our Dwaraka Nagar counter for fast check-in or pickup.
+                  Show this QR code for #{order.orderNumber} at our Akkayyapalem counter for fast check-in or pickup.
                 </Text>
               </View>
             ) : null}

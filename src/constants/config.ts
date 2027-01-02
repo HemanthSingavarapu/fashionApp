@@ -2,7 +2,7 @@ export const APP_CONFIG = {
   brandName: 'Ammaji Fashions',
   tagline: 'Bespoke Bridal & Silk Blouse Atelier',
   location: 'Visakhapatnam, Andhra Pradesh',
-  address: 'Dwaraka Nagar, Main Road, Visakhapatnam - 530016',
+  address: 'Akkayyapalem, Main Road, Visakhapatnam - 530016',
   apiUrl: process.env.EXPO_PUBLIC_API_URL || 'https://ammaji-backend.onrender.com/api',
   boutiquePhone: '918341085629',
   supportEmail: 'hello@ammajifashions.in',

@@ -1125,7 +1125,7 @@ export const CheckoutScreen: React.FC<{ route: any; navigation: any }> = ({
                 />
                 <View style={{ flex: 1 }}>
                   <Text style={styles.choiceTitle}>Self courier / Drop at atelier</Text>
-                  <Text style={styles.choiceSub}>Dwaraka Nagar, Visakhapatnam</Text>
+                  <Text style={styles.choiceSub}>Akkayyapalem, Visakhapatnam</Text>
                 </View>
               </TouchableOpacity>
 

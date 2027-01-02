@@ -253,7 +253,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             email: 'admin@ammajifashions.in',
             mobile: '8341085629',
             role: 'ADMIN',
-            address: 'Dwaraka Nagar, Main Road',
+            address: 'Akkayyapalem, Main Road',
             city: 'Visakhapatnam',
             state: 'Andhra Pradesh',
             pincode: '530016',
